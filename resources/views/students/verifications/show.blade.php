@@ -27,6 +27,7 @@
             <dl class="row mb-0">
                 <dt class="col-sm-5">University</dt><dd class="col-sm-7">{{ $profile->university?->name ?? '—' }}</dd>
                 <dt class="col-sm-5">Academic session</dt><dd class="col-sm-7">{{ $profile->academicSession?->name ?? '—' }}</dd>
+                <dt class="col-sm-5">University ID</dt><dd class="col-sm-7">{{ $profile->university_student_id ?? '—' }}</dd>
                 <dt class="col-sm-5">Academic year</dt><dd class="col-sm-7">{{ $profile->academic_year ?? '—' }}</dd>
                 <dt class="col-sm-5">CGPA</dt><dd class="col-sm-7">{{ $profile->cgpa ?? '—' }}</dd>
                 <dt class="col-sm-5">Academic percentage</dt><dd class="col-sm-7">{{ $profile->academic_percentage !== null ? $profile->academic_percentage . '%' : '—' }}</dd>

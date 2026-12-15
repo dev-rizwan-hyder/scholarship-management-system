@@ -22,6 +22,7 @@ class StudentProfile extends Model
         'semester',
         'age',
         'university_id',
+        'university_student_id',
         'academic_session_id',
         'academic_year',
         // Verification columns: request payloads can never reach them —

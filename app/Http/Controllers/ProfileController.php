@@ -26,7 +26,6 @@ class ProfileController extends Controller
                 'user' => $user,
                 'profile' => $profile,
                 'universities' => \App\Models\University::where('status', 'active')->orderBy('name')->get(),
-                'academicSessions' => \App\Models\AcademicSession::orderByDesc('id')->get(),
             ]);
         }
 

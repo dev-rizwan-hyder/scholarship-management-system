@@ -24,7 +24,7 @@ use Illuminate\Validation\ValidationException;
 class StudentVerificationService
 {
     /** Fields a student may edit themselves (university excluded once submitted). */
-    public const STUDENT_EDITABLE = ['father_income', 'cgpa', 'academic_percentage', 'semester', 'age', 'academic_year', 'academic_session_id'];
+    public const STUDENT_EDITABLE = ['father_income', 'cgpa', 'academic_percentage', 'semester', 'age', 'academic_year', 'academic_session_id', 'university_student_id'];
 
     public function __construct(
         private NotificationService $notifications,

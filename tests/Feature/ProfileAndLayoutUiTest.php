@@ -72,14 +72,18 @@ class ProfileAndLayoutUiTest extends TestCase
     {
         $this->actingAs($this->student)->get('/profile')
             ->assertOk()->assertSee('Academic Profile')->assertSee('student/profile', false)
-            ->assertSee('Profile incomplete');
+            ->assertSee('Profile incomplete')
+            ->assertSee('name="university_student_id"', false)
+            ->assertDontSee('name="academic_session_id"', false)
+            ->assertDontSee('name="academic_year"', false);
 
         $this->actingAs($this->student)->post('/student/profile', [
             'cgpa' => 3.25, 'academic_percentage' => 80, 'semester' => 4, 'age' => 21,
-            'father_income' => 500000, 'academic_year' => '2026-27', 'university_id' => $this->university->id,
+            'father_income' => 500000, 'university_id' => $this->university->id,
+            'university_student_id' => '2024-CS-115',
         ])->assertRedirect(route('profile.index'));
 
-        $this->assertDatabaseHas('student_profiles', ['user_id' => $this->student->id, 'cgpa' => 3.25]);
+        $this->assertDatabaseHas('student_profiles', ['user_id' => $this->student->id, 'cgpa' => 3.25, 'university_student_id' => '2024-CS-115']);
 
         $this->actingAs($this->student)->get('/profile')->assertSee('University verification: Pending Verification')->assertSee('3.25');
         $this->actingAs($this->student)->get('/student/dashboard')->assertDontSee('Complete your profile');

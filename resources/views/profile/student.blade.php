@@ -59,10 +59,6 @@
                         <label class="form-label">Father Yearly Income (Rs.)</label>
                         <input type="number" min="0" name="father_income" class="form-control" placeholder="Annual family income" value="{{ old('father_income', $profile->father_income ?? '') }}">
                     </div>
-                    <div class="col-md-4">
-                        <label class="form-label">Academic Year</label>
-                        <input type="text" name="academic_year" maxlength="50" class="form-control" placeholder="e.g. 2026-27" value="{{ old('academic_year', $profile->academic_year ?? '') }}">
-                    </div>
                     <div class="col-md-6">
                         <label class="form-label">University</label>
                         @php $universityLocked = $profile && $profile->verificationSubmitted(); @endphp
@@ -75,11 +71,10 @@
                         @if($universityLocked ?? false)<div class="form-text">Locked after submission for verification. To change it, send a Student Query to the scholarship office.</div>@else<div class="form-text">Saving with a university sends your profile to that university for verification.</div>@endif
                     </div>
                     <div class="col-md-6">
-                        <label class="form-label">Academic Session</label>
-                        <select name="academic_session_id" class="form-select">
-                            <option value="">Select academic session…</option>
-                            @foreach($academicSessions as $s)<option value="{{ $s->id }}" @selected((string) old('academic_session_id', $profile->academic_session_id ?? '') === (string) $s->id)>{{ $s->name }} ({{ $s->academic_year }})</option>@endforeach
-                        </select>
+                        <label class="form-label">University ID <span class="text-muted fw-normal">(roll / registration no.)</span></label>
+                        <input type="text" name="university_student_id" maxlength="50" class="form-control" placeholder="e.g. 2024-CS-115" value="{{ old('university_student_id', $profile->university_student_id ?? '') }}">
+                        @error('university_student_id')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
+                        <div class="form-text">The ID your university issued you; it is checked during verification.</div>
                     </div>
                 </div>
                 <div class="d-flex gap-2 mt-4">

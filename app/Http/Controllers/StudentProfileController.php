@@ -184,6 +184,7 @@ class StudentProfileController extends Controller
                 : \Illuminate\Validation\Rule::exists('universities', 'id')],
             'academic_session_id' => 'nullable|integer|exists:academic_sessions,id',
             'academic_year' => 'nullable|string|max:50',
+            'university_student_id' => 'nullable|string|max:50',
         ]);
 
         // A university admin can never reassign a student to another
