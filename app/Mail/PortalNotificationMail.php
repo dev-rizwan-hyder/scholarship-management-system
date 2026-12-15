@@ -3,6 +3,7 @@
 namespace App\Mail;
 
 use Illuminate\Mail\Mailable;
+use Illuminate\Mail\Mailables\Address;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 
@@ -35,10 +36,25 @@ class PortalNotificationMail extends Mailable
     ) {
     }
 
+    /**
+     * Sender name shown in inboxes. Framework defaults ("Laravel",
+     * "Example") look like an unconfigured app to spam filters, so they
+     * fall back to the portal's own name.
+     */
+    public static function senderName(): string
+    {
+        $name = trim((string) config('mail.from.name'));
+
+        return ($name === '' || in_array(strtolower($name), ['laravel', 'example'], true)) ? 'Scholarship Portal' : $name;
+    }
+
     public function envelope(): Envelope
     {
+        // A plain, descriptive subject: bracketed "[App] ..." prefixes are a
+        // common spam-filter signal for automated mail.
         return new Envelope(
-            subject: '[' . config('mail.from.name', config('app.name', 'Scholarship Portal')) . '] ' . $this->title,
+            from: new Address((string) config('mail.from.address'), self::senderName()),
+            subject: stripos($this->title, self::senderName()) !== false ? $this->title : $this->title . ' - ' . self::senderName(),
         );
     }
 

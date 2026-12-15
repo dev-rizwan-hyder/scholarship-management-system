@@ -1,4 +1,4 @@
-{{ config('mail.from.name', config('app.name', 'Scholarship Portal')) }}
+{{ \App\Mail\PortalNotificationMail::senderName() }}
 {{ $title }}
 
 Dear {{ $recipientName }},

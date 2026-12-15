@@ -44,7 +44,7 @@
 
                 <div class="form-group mb-4">
                     <label class="form-label">Interview Location</label>
-                    <input type="text" name="interview_location" maxlength="255" class="form-control @error('interview_location') is-invalid @enderror" value="{{ old('interview_location', $panel->interview_location ?? '') }}" placeholder="e.g. Admin Block, Room 204 — or an online meeting link">
+                    <input type="text" name="interview_location" maxlength="255" class="form-control @error('interview_location') is-invalid @enderror" value="{{ old('interview_location', $panel->interview_location ?? '') }}" placeholder="e.g. Admin Block, Room 204">
                     @error('interview_location')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
                     <div class="form-text">Shown to panelists and students with the interview schedule.</div>
                 </div>
