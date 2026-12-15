@@ -827,6 +827,6 @@ class TeacherStudentController extends Controller
     public function teacherDestroy(User $teacher)
     {
         $teacher->delete();
-        return redirect()->route('admin.teachers.index')->with('success', 'Teacher deleted successfully!');
+        return redirect()->route('admin.teachers.index')->with('success', 'Panelist deleted successfully!');
     }
 }

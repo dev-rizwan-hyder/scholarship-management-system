@@ -154,7 +154,7 @@
                 </div>
 
                 <div class="col-md-6">
-                    <label class="form-label" for="assign-teacher">Teacher / Panelist <span class="text-danger">*</span></label>
+                    <label class="form-label" for="assign-teacher">Panelist <span class="text-danger">*</span></label>
                     <select name="teacher_id" id="assign-teacher" class="form-select js-confirm-source @error('teacher_id') is-invalid @enderror" required>
                         <option value="">Select a panel first...</option>
                     </select>
@@ -207,7 +207,7 @@
                     <th>Student</th>
                     <th>Scholarship</th>
                     <th>Panel</th>
-                    <th>Assigned Teacher / Panelist</th>
+                    <th>Assigned Panelist</th>
                     <th>Interview Date</th>
                     <th>Interview Time</th>
                     <th>Assignment Status</th>
@@ -244,7 +244,7 @@
                                         {{ $assignment->student?->studentProfile?->university?->name ?? '—' }} ·
                                         {{ $scholarshipName }} ·
                                         Panel: {{ $panel?->panel_name ?? '—' }} ·
-                                        Teacher: {{ $assignment->teacher?->name ?? '—' }}
+                                        Panelist: {{ $assignment->teacher?->name ?? '—' }}
                                     </div>
 
                                     <form method="POST" action="{{ route('admin.interview-assignments.update', $assignment) }}" class="row g-1 align-items-end mb-2">

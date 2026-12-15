@@ -16,7 +16,7 @@
         .sidebar .brand { padding: 24px 20px; font-weight: 700; font-size: 1.1rem; color: #fff; border-bottom: 1px solid rgba(255,255,255,.08); flex-shrink: 0; display: flex; align-items: center; gap: 12px; }
         .sidebar .brand i { font-size: 1.4rem; color: #60a5fa; }
         .sidebar .brand small { display: block; font-weight: 400; font-size: .75rem; opacity: .7; margin-top: 6px; letter-spacing: 0.5px; }
-        .sidebar nav { flex: 1; overflow-y: auto !important; overflow-x: hidden; -webkit-overflow-scrolling: touch; padding: 12px 0 16px; scrollbar-width: thin; scrollbar-color: rgba(100, 165, 250, 0.4) transparent; }
+        .sidebar nav { flex: 1; flex-direction: column; flex-wrap: nowrap; align-content: flex-start; overflow-y: auto !important; overflow-x: hidden; -webkit-overflow-scrolling: touch; padding: 12px 0 16px; scrollbar-width: thin; scrollbar-color: rgba(100, 165, 250, 0.4) transparent; }
         .sidebar nav::-webkit-scrollbar { width: 6px; }
         .sidebar nav::-webkit-scrollbar-thumb { background: rgba(100, 165, 250, 0.4); border-radius: 3px; }
         .sidebar nav::-webkit-scrollbar-thumb:hover { background: rgba(100, 165, 250, 0.6); }
@@ -157,7 +157,7 @@
 @auth
 <aside class="sidebar" id="appSidebar">
     <div class="brand"><i class="fa-solid fa-graduation-cap me-1"></i> Scholarship Portal
-        <small>{{ auth()->user()->isUniversityAdmin() ? 'University Admin Panel' : ucfirst(str_replace('_', ' ', auth()->user()->role)) . ' Panel' }}</small>
+        <small>{{ auth()->user()->roleLabel() }} Panel</small>
         @if(auth()->user()->isUniversityAdmin() && auth()->user()->university)
             <small class="mt-1"><i class="fa-solid fa-building-columns me-1"></i>{{ auth()->user()->university->name }}</small>
         @endif
@@ -196,12 +196,12 @@
             <a class="nav-link {{ request()->routeIs('profile.*') ? 'active' : '' }}" href="{{ route('profile.index') }}"><i class="fa-solid fa-circle-user"></i> My Profile</a>
         @elseif(auth()->user()->isTeacher())
             <a class="nav-link {{ request()->routeIs('teacher.dashboard') ? 'active' : '' }}" href="{{ route('teacher.dashboard') }}"><i class="fa-solid fa-gauge"></i> Dashboard</a>
-            <a class="nav-link {{ request()->routeIs('profile.*') ? 'active' : '' }}" href="{{ route('profile.index') }}"><i class="fa-solid fa-circle-user"></i> My Profile</a>
+            <a class="nav-link {{ request()->routeIs('teacher.upcoming-interviews') ? 'active' : '' }}" href="{{ route('teacher.upcoming-interviews') }}"><i class="fa-regular fa-calendar-check"></i> Upcoming Interviews</a>
             <a class="nav-link {{ request()->routeIs('teacher.panels.*') ? 'active' : '' }}" href="{{ route('teacher.panels.index') }}"><i class="fa-solid fa-users"></i> My Panels</a>
+            <a class="nav-link {{ request()->routeIs('documents.*') ? 'active' : '' }}" href="{{ route('documents.index') }}"><i class="fa-solid fa-folder-open"></i> Documents</a>
             <a class="nav-link {{ request()->routeIs('teacher.marks.*') ? 'active' : '' }}" href="{{ route('teacher.marks.index') }}"><i class="fa-solid fa-pen-to-square"></i> Enter Marks</a>
             <a class="nav-link {{ request()->routeIs('teacher.total-marks') ? 'active' : '' }}" href="{{ route('teacher.total-marks') }}"><i class="fa-solid fa-chart-simple"></i> Total Marks</a>
-            <a class="nav-link {{ request()->routeIs('teacher.upcoming-interviews') ? 'active' : '' }}" href="{{ route('teacher.upcoming-interviews') }}"><i class="fa-regular fa-calendar-check"></i> Upcoming Interviews</a>
-            <a class="nav-link {{ request()->routeIs('documents.*') ? 'active' : '' }}" href="{{ route('documents.index') }}"><i class="fa-solid fa-folder-open"></i> Documents</a>
+            <a class="nav-link {{ request()->routeIs('profile.*') ? 'active' : '' }}" href="{{ route('profile.index') }}"><i class="fa-solid fa-circle-user"></i> My Profile</a>
         @elseif(auth()->user()->isStudent())
             <a class="nav-link {{ request()->routeIs('student.dashboard') ? 'active' : '' }}" href="{{ route('student.dashboard') }}"><i class="fa-solid fa-gauge"></i> Dashboard</a>
             <a class="nav-link {{ request()->routeIs('profile.*') ? 'active' : '' }}" href="{{ route('profile.index') }}"><i class="fa-solid fa-circle-user"></i> My Profile</a>
@@ -233,7 +233,7 @@
                 </a>
                 <a href="{{ route('profile.index') }}" class="text-decoration-none d-flex align-items-center gap-2" title="My Profile">
                     <span class="d-none d-sm-inline"><span class="fw-semibold text-dark">{{ auth()->user()->name }}</span></span>
-                    <span class="badge bg-primary rounded-pill">{{ auth()->user()->isUniversityAdmin() ? 'University Admin' : ucfirst(str_replace('_', ' ', auth()->user()->role)) }}</span>
+                    <span class="badge bg-primary rounded-pill">{{ auth()->user()->roleLabel() }}</span>
                 </a>
             </div>
         @else

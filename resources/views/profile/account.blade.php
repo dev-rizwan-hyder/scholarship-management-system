@@ -9,7 +9,7 @@
                 <span class="rounded-circle bg-primary text-white d-inline-flex align-items-center justify-content-center" style="width:56px;height:56px;font-size:1.4rem;font-weight:700;">{{ strtoupper(substr($user->name, 0, 1)) }}</span>
                 <div>
                     <h4 class="mb-0">{{ $user->name }}</h4>
-                    <div class="text-muted small">{{ $user->email }} &middot; {{ $user->isUniversityAdmin() ? 'University Administrator' : ucfirst(str_replace('_', ' ', $user->role)) }} account</div>
+                    <div class="text-muted small">{{ $user->email }} &middot; {{ $user->isUniversityAdmin() ? 'University Administrator' : $user->roleLabel() }} account</div>
                 </div>
                 <span class="badge {{ $user->isActive() ? 'bg-success' : 'bg-danger' }} ms-auto">{{ $user->isActive() ? 'Active' : 'Inactive' }}</span>
             </div>

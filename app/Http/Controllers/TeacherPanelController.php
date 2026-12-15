@@ -69,7 +69,7 @@ class TeacherPanelController extends Controller
             return response()->json($teacherPanel->load('teacher', 'panel'), 201);
         }
 
-        return redirect()->route('admin.panels.index')->with('success', 'Teacher assigned to panel successfully!');
+        return redirect()->route('admin.panels.index')->with('success', 'Panelist assigned to panel successfully!');
     }
 
     public function show(TeacherPanel $teacherPanel)
@@ -116,7 +116,7 @@ class TeacherPanelController extends Controller
             ->where('id', '!=', $teacherPanel->id)
             ->exists();
         if ($duplicate) {
-            return response()->json(['message' => 'Teacher is already assigned to this panel'], 409);
+            return response()->json(['message' => 'Panelist is already assigned to this panel'], 409);
         }
 
         $oldTeacherId = (int) $teacherPanel->teacher_id;

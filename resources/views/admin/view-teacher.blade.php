@@ -1,6 +1,6 @@
 @extends('layouts.admin')
-@section('title', 'View Teacher | Scholarship System')
-@section('page-title', 'Teacher Details')
+@section('title', 'View Panelist | Scholarship System')
+@section('page-title', 'Panelist Details')
 @section('role-content')
 @if (session('msg') === 'assigned')
     <div class="alert alert-success"><i class="fa-solid fa-circle-check me-1"></i> Student successfully assigned</div>

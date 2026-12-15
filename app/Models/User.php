@@ -132,6 +132,16 @@ class User extends Authenticatable
         return $this->role === 'teacher';
     }
 
+    /** Role name shown to people ("teacher" accounts are Panelists). */
+    public function roleLabel(): string
+    {
+        return match ($this->role) {
+            'teacher' => 'Panelist',
+            'university_admin' => 'University Admin',
+            default => ucfirst(str_replace('_', ' ', (string) $this->role)),
+        };
+    }
+
     public function isStudent()
     {
         return $this->role === 'student';

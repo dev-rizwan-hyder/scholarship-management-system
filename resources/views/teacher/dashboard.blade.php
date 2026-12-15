@@ -1,6 +1,6 @@
 @extends('layouts.teacher')
-@section('title', 'Teacher Dashboard | Scholarship System')
-@section('page-title', 'Teacher Dashboard')
+@section('title', 'Panelist Dashboard | Scholarship System')
+@section('page-title', 'Panelist Dashboard')
 
 @push('styles')
 <style>
