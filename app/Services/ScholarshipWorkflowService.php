@@ -304,7 +304,8 @@ class ScholarshipWorkflowService
         };
 
         if (!$application) {
-            $set('submitted', 'current', 'Browse scholarships available to your university and apply.');
+            // Nothing has started yet: this is the next step, not work in progress.
+            $set('submitted', 'next', 'Browse scholarships available to your university and apply.');
 
             return [
                 'application' => null,

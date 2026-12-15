@@ -160,6 +160,25 @@ class StudentProfileVerificationTest extends TestCase
         ])->assertSessionHasErrors('university_id');
     }
 
+    public function test_verified_student_without_application_sees_next_step_not_in_progress(): void
+    {
+        $student = $this->studentWith('approved');
+
+        $html = $this->actingAs($student)->get('/student/dashboard')->assertOk()
+            ->assertSee('data-testid="profile-verified"', false)
+            ->assertSee('You have not applied for a scholarship yet')
+            ->assertSee('data-stage="submitted" data-state="next"', false)
+            ->assertSee('Next step')
+            ->assertDontSee('In progress')
+            ->getContent();
+
+        // Section order: applications, interview, performance, then progress last.
+        $positions = array_map(fn ($h) => strpos($html, $h), ['My Applications', 'My Interview', 'Interview Performance', 'My Scholarship Progress']);
+        $sorted = $positions;
+        sort($sorted);
+        $this->assertSame($sorted, $positions);
+    }
+
     public function test_pending_dashboard_shows_onboarding_not_scholarships(): void
     {
         $student = $this->signup();

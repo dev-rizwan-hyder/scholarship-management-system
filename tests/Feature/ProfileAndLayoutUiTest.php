@@ -92,7 +92,7 @@ class ProfileAndLayoutUiTest extends TestCase
     public function test_student_dashboard_prompts_when_profile_missing(): void
     {
         $this->actingAs($this->student)->get('/student/dashboard')
-            ->assertOk()->assertSee('Complete your profile')->assertSee(route('profile.index'), false);
+            ->assertOk()->assertSee('data-testid="onboarding-card"', false)->assertSee('Complete Profile')->assertSee(route('profile.index'), false);
     }
 
     public function test_account_update_for_all_roles_and_password_guard(): void

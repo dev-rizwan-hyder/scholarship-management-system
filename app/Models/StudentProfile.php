@@ -135,7 +135,7 @@ class StudentProfile extends Model
         'semester' => 'Semester',
         'age' => 'Age',
         'father_income' => 'Father yearly income',
-        'academic_year' => 'Academic year',
+        'university_student_id' => 'University ID',
     ];
 
     /** @return array{filled: int, total: int, missing: array<string>} */

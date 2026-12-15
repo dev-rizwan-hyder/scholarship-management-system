@@ -20,6 +20,25 @@
     .alert-upgrade-content strong { color: #92400e; }
     .alert-upgrade-content p { margin: 0; color: #78350f; font-size: .9rem; }
     
+    .student-hero { background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 60%, #0ea5e9 100%); color: #fff; border-radius: 16px; padding: 28px 30px; margin-bottom: 24px; box-shadow: 0 12px 28px rgba(37, 99, 235, .25); position: relative; overflow: hidden; }
+    .student-hero::after { content: ''; position: absolute; width: 260px; height: 260px; right: -80px; top: -120px; border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,.18), transparent 65%); pointer-events: none; }
+    .student-hero h1 { font-size: 1.75rem; font-weight: 700; margin: 0 0 6px; color: #fff; }
+    .student-hero p.lead-text { color: #dbeafe; margin: 0; font-size: .95rem; }
+    .student-hero .verified-pill { background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.35); color: #fff; border-radius: 999px; padding: 6px 14px; font-size: .85rem; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
+    .student-hero .hero-status { background: rgba(255,255,255,.95); color: #1e293b; border-radius: 12px; padding: 12px 16px; margin-top: 18px; font-size: .92rem; display: flex; gap: 10px; align-items: flex-start; position: relative; z-index: 1; }
+    .student-hero .hero-status a { font-weight: 600; }
+
+    .quick-action-grid { grid-template-columns: repeat(4, 1fr) !important; }
+    .quick-action-btn { flex-direction: row !important; text-align: left !important; gap: 12px; padding: 16px !important; align-items: center !important; }
+    .quick-action-btn i { margin: 0 !important; width: 42px; height: 42px; border-radius: 10px; display: flex !important; align-items: center; justify-content: center; font-size: 1.15rem !important; flex-shrink: 0; }
+    .quick-action-btn small { display: block; color: #64748b; font-weight: 400; font-size: .78rem; margin-top: 2px; }
+    .qa-blue i { background: #eff6ff; color: #2563eb !important; }
+    .qa-amber i { background: #fffbeb; color: #d97706 !important; }
+    .qa-green i { background: #f0fdf4; color: #16a34a !important; }
+    .qa-purple i { background: #f5f3ff; color: #7c3aed !important; }
+    @media (max-width: 992px) { .quick-action-grid { grid-template-columns: repeat(2, 1fr) !important; } }
+    @media (max-width: 480px) { .quick-action-grid { grid-template-columns: 1fr !important; } .student-hero { padding: 22px 20px; } }
+
     .section-header { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; margin-top: 32px; }
     .section-header h5 { font-size: 1.1rem; font-weight: 700; color: #1e293b; margin: 0; }
     .section-header::before { content: ''; width: 4px; height: 20px; background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); border-radius: 2px; }
@@ -41,14 +60,60 @@
     $hasApplications = $applications->isNotEmpty();
 @endphp
 
-<div class="dashboard-header">
-    <div class="dashboard-header-content">
-        <h1>Welcome, {{ auth()->user()->name }}</h1>
-        <p>{{ $verified ? 'Browse scholarships for your university, apply, and track your progress.' : 'Complete your onboarding so your university can verify your profile.' }}</p>
+@php
+    $headline = $progress['headline'];
+    $interview = $progress['interview'];
+    $result = $progress['result'];
+    $currentApp = $progress['application'];
+@endphp
+
+{{-- 1. Welcome, verification and current status --}}
+<div class="student-hero">
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-3" style="position: relative; z-index: 1;">
+        <div>
+            <h1>Welcome, {{ auth()->user()->name }}</h1>
+            <p class="lead-text">{{ $verified ? 'Browse scholarships for your university, apply, and track your progress.' : 'Complete your onboarding so your university can verify your profile.' }}</p>
+        </div>
+        @if($verified)
+            <span class="verified-pill" data-testid="profile-verified"><i class="fa-solid fa-circle-check"></i> Profile verified · {{ $profile->university?->name }}</span>
+        @endif
     </div>
-    @if($verified)
-        <span class="badge bg-success fs-6" data-testid="profile-verified"><i class="fa-solid fa-circle-check me-1"></i> Profile verified · {{ $profile->university?->name }}</span>
+    @if($verified || $hasApplications)
+        {{-- Only a PUBLISHED final selection produces the "selected" message. --}}
+        @if(!empty($restriction['selectedApplication']))
+            <div class="hero-status"><i class="fa-solid fa-circle-check text-success mt-1"></i><div>You have already been selected for the <strong>{{ $restriction['selectedApplication']->scholarship?->name ?? 'another' }} scholarship</strong>. <a href="{{ route('student.applications.show', $restriction['selectedApplication']) }}">View your selected application</a></div></div>
+        @else
+            <div class="hero-status" data-testid="progress-headline"><i class="fa-solid {{ $headline['icon'] }} text-{{ $headline['tone'] === 'info' ? 'primary' : $headline['tone'] }} mt-1"></i><div>{{ $headline['text'] }}
+                @if($currentApp) <a href="{{ route('student.applications.show', $currentApp) }}">View application</a>@endif</div></div>
+        @endif
     @endif
+</div>
+
+{{-- 2. Quick actions --}}
+<div class="quick-action-grid">
+    @if($verified)
+    <a href="{{ route('student.apply.create') }}" class="quick-action-btn qa-blue">
+        <i class="fa-solid fa-file-circle-plus"></i>
+        <span>Apply Now<small>Start a new application</small></span>
+    </a>
+    <a href="{{ route('student.scholarships.index') }}" class="quick-action-btn qa-green">
+        <i class="fa-solid fa-award"></i>
+        <span>Browse Scholarships<small>Open for your university</small></span>
+    </a>
+    @else
+    <a href="{{ route('profile.index') }}" class="quick-action-btn qa-blue">
+        <i class="fa-solid fa-id-card"></i>
+        <span>My Profile<small>Complete your details</small></span>
+    </a>
+    @endif
+    <a href="{{ route('student.merit.index') }}" class="quick-action-btn qa-amber">
+        <i class="fa-solid fa-trophy"></i>
+        <span>Merit List<small>Published results</small></span>
+    </a>
+    <a href="{{ route('student.queries.index') }}" class="quick-action-btn qa-purple">
+        <i class="fa-solid fa-circle-question"></i>
+        <span>Queries @if(($unreadCount ?? 0) > 0)<span class="badge bg-danger" style="font-size: .65rem; padding: 2px 4px;">{{ $unreadCount }}</span>@endif<small>Ask the scholarship office</small></span>
+    </a>
 </div>
 
 @unless($verified)
@@ -87,7 +152,8 @@
     </div>
 @endunless
 
-@if(!$profile || !$profile->cgpa)
+{{-- Verified students missing academic details (unverified ones already see the verification card above). --}}
+@if($verified && !$profile->cgpa)
     <div class="alert-upgrade">
         <div class="alert-upgrade-icon"><i class="fa-solid fa-circle-exclamation"></i></div>
         <div class="alert-upgrade-content">
@@ -98,65 +164,7 @@
     </div>
 @endif
 
-@php
-    $headline = $progress['headline'];
-    $interview = $progress['interview'];
-    $result = $progress['result'];
-    $currentApp = $progress['application'];
-@endphp
-
 @if($verified || $hasApplications)
-{{-- Only a PUBLISHED final selection produces the "selected" message. --}}
-@if(!empty($restriction['selectedApplication']))
-    <div class="alert alert-success"><i class="fa-solid fa-circle-check me-1"></i> You have already been selected for the <strong>{{ $restriction['selectedApplication']->scholarship?->name ?? 'another' }} scholarship</strong>. <a href="{{ route('student.applications.show', $restriction['selectedApplication']) }}">View your selected application</a></div>
-@else
-    <div class="alert alert-{{ $headline['tone'] }}" data-testid="progress-headline"><i class="fa-solid {{ $headline['icon'] }} me-1"></i> {{ $headline['text'] }}
-        @if($currentApp) <a href="{{ route('student.applications.show', $currentApp) }}">View application</a>@endif
-    </div>
-@endif
-
-@endif
-
-<div class="quick-action-grid">
-    @if($verified)
-    <a href="{{ route('student.apply.create') }}" class="quick-action-btn">
-        <i class="fa-solid fa-file-circle-plus"></i>
-        <span>Apply Now</span>
-    </a>
-    <a href="{{ route('student.scholarships.index') }}" class="quick-action-btn">
-        <i class="fa-solid fa-award"></i>
-        <span>Browse Scholarships</span>
-    </a>
-    @else
-    <a href="{{ route('profile.index') }}" class="quick-action-btn">
-        <i class="fa-solid fa-id-card"></i>
-        <span>My Profile</span>
-    </a>
-    @endif
-    <a href="{{ route('student.merit.index') }}" class="quick-action-btn">
-        <i class="fa-solid fa-trophy"></i>
-        <span>Merit List</span>
-    </a>
-    <a href="{{ route('student.queries.index') }}" class="quick-action-btn">
-        <i class="fa-solid fa-circle-question"></i>
-        <span>Queries @if(($unreadCount ?? 0) > 0)<span class="badge bg-danger" style="font-size: .65rem; padding: 2px 4px;">{{ $unreadCount }}</span>@endif</span>
-    </a>
-</div>
-
-@if($verified || $hasApplications)
-<div class="section-header">
-    <h5>My Scholarship Progress</h5>
-</div>
-<div class="card p-4 mb-2">
-    @if($currentApp)
-        <div class="d-flex justify-content-between flex-wrap gap-2 mb-3">
-            <div><span class="text-muted small">Tracking application</span><div class="fw-semibold">{{ $currentApp->scholarship?->name }}</div></div>
-            @if($result)<div><span class="badge bg-{{ $result['badge'] }} fs-6">{{ $result['label'] }}</span></div>@endif
-        </div>
-    @endif
-    @include('student.partials.progress', ['progress' => $progress])
-</div>
-
 <div class="section-header">
     <h5>My Applications</h5>
 </div>
@@ -166,7 +174,7 @@
         <div class="app-header">
             <div>
                 <div class="app-title">{{ $row->scholarship->name }}</div>
-                <div class="text-muted small">{{ $row->university?->name ?? $row->scholarship->university?->name ?? 'Scholarship' }} • Applied {{ $row->created_at?->format('d M Y') ?? '\u2014' }}</div>
+                <div class="text-muted small">{{ $row->university?->name ?? $row->scholarship->university?->name ?? 'Scholarship' }} • Applied {{ $row->created_at?->format('d M Y') ?? '—' }}</div>
             </div>
             <span class="app-status bg-{{ $row->status == 'Pending' ? 'warning text-dark' : ($row->status == 'Approved' ? 'success' : ($row->status == 'Rejected' ? 'danger' : 'secondary')) }}">{{ $row->status }}</span>
         </div>
@@ -294,6 +302,20 @@
         <p class="text-muted mb-0">No interview assessment yet. Your score will appear here once your panelist has marked your interview.</p>
     </div>
 @endif
+
+{{-- Last: the full step-by-step progress tracker --}}
+<div class="section-header">
+    <h5>My Scholarship Progress</h5>
+</div>
+<div class="card p-4 mb-2">
+    @if($currentApp)
+        <div class="d-flex justify-content-between flex-wrap gap-2 mb-3">
+            <div><span class="text-muted small">Tracking application</span><div class="fw-semibold">{{ $currentApp->scholarship?->name }}</div></div>
+            @if($result)<div><span class="badge bg-{{ $result['badge'] }} fs-6">{{ $result['label'] }}</span></div>@endif
+        </div>
+    @endif
+    @include('student.partials.progress', ['progress' => $progress])
+</div>
 
 @endif
 
