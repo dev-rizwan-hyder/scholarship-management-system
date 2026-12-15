@@ -3,8 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Http\Controllers\Concerns\UniversityScope;
+use App\Models\Scholarship;
+use App\Models\StudentProfile;
 use App\Models\University;
+use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
@@ -121,25 +125,65 @@ class UniversityController extends Controller
     {
         $this->ensureCentralAdmin($request);
 
-        if ($university->scholarships()->exists() || $university->users()->exists() || $university->studentProfiles()->exists()) {
-            $message = 'This university cannot be deleted because it still has scholarships, users, or student profiles assigned. Deactivate it instead.';
-            if ($request->expectsJson()) {
-                return response()->json(['message' => $message], 422);
+        // Deleting a university removes its links everywhere:
+        //  - scholarships stay, but are unassigned from this university (a
+        //    scholarship shared with other universities keeps those);
+        //  - users belonging to this university (its university admins and
+        //    staff) are deleted; Super Admins and the acting admin never are;
+        //  - students keep their accounts, but their profile is unlinked and
+        //    its verification reset, so they pick a university again;
+        //  - applications, merit lists and audits keep their history with the
+        //    university cleared; its sessions and budget allocations are
+        //    removed (database foreign keys).
+        $logo = $university->logo;
+        $counts = DB::transaction(function () use ($university) {
+            $scholarships = $university->scholarships()->get();
+            foreach ($scholarships as $scholarship) {
+                $remaining = $scholarship->universities()
+                    ->where('universities.id', '!=', $university->id)
+                    ->get()
+                    ->mapWithKeys(fn ($u) => [$u->id => $u->pivot->available_seats])
+                    ->all();
+                $scholarship->syncUniversities($remaining);
             }
+            // Legacy summary-mirror rows missing from the assignment table.
+            Scholarship::where('university_id', $university->id)->update(['university_id' => null]);
 
-            return back()->withErrors(['university' => $message]);
-        }
+            $users = User::where('university_id', $university->id)
+                ->where('role', '!=', 'admin')
+                ->where('id', '!=', auth()->id())
+                ->get();
+            $users->each->delete();
+            // Anyone left (a Super Admin) is only unlinked.
+            User::where('university_id', $university->id)->update(['university_id' => null]);
 
-        if ($university->logo) {
-            Storage::disk('public')->delete($university->logo);
+            $profiles = StudentProfile::where('university_id', $university->id)->update([
+                'university_id' => null,
+                'academic_session_id' => null,
+                'verification_status' => null,
+                'verification_submitted_at' => null,
+                'verified_by' => null,
+                'verified_at' => null,
+                'verification_rejection_reason' => null,
+            ]);
+
+            $university->delete();
+
+            return ['scholarships' => $scholarships->count(), 'users' => $users->count(), 'profiles' => $profiles];
+        });
+
+        if ($logo) {
+            Storage::disk('public')->delete($logo);
         }
-        $university->delete();
 
         if ($request->expectsJson()) {
             return response()->json(null, 204);
         }
 
-        return redirect()->route('admin.universities.index')->with('success', 'University deleted successfully!');
+        return redirect()->route('admin.universities.index')->with('success', sprintf(
+            'University deleted. %d scholarship(s) unassigned, %d user account(s) deleted, %d student profile(s) unlinked.',
+            $counts['scholarships'], $counts['users'], $counts['profiles']
+        ));
     }
 
     public function activate(Request $request, University $university)

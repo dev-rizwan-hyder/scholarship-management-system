@@ -74,7 +74,7 @@
                         @else
                             <form method="POST" action="{{ route('admin.universities.activate', $u->id) }}" class="d-inline">@csrf<button type="submit" class="btn btn-sm btn-outline-success" title="Activate"><i class="fa-solid fa-circle-check"></i></button></form>
                         @endif
-                        <form method="POST" action="{{ route('admin.universities.destroy', $u->id) }}" class="d-inline" onsubmit="return confirm('Delete this university permanently?')">@csrf @method('DELETE')<button type="submit" class="btn btn-sm btn-outline-danger" title="Delete"><i class="fa-solid fa-trash"></i></button></form>
+                        <form method="POST" action="{{ route('admin.universities.destroy', $u->id) }}" class="d-inline" onsubmit="return confirm('Delete this university permanently?\n\n- Its scholarships will be unassigned from it (the scholarships themselves are kept).\n- Its university admins and staff accounts will be deleted.\n- Its students keep their accounts but must select a university again.\n\nThis cannot be undone.')">@csrf @method('DELETE')<button type="submit" class="btn btn-sm btn-outline-danger" title="Delete"><i class="fa-solid fa-trash"></i></button></form>
                     </td>
                 </tr>
             @empty

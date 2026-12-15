@@ -121,15 +121,42 @@ class Phase3MultiUniversityTest extends TestCase
         ])->assertSessionHasErrors(['code']);
     }
 
-    public function test_university_delete_blocked_when_referenced(): void
+    public function test_university_delete_unlinks_scholarships_deletes_its_users_and_unlinks_students(): void
     {
-        $this->makeScholarship(['university_id' => $this->a['university']->id]);
+        $uniA = $this->a['university'];
+        $uniB = $this->b['university'];
+        $onlyA = $this->makeScholarship(['name' => 'Only A', 'university_id' => $uniA->id]);
+        $shared = $this->makeScholarship(['name' => 'Shared', 'university_id' => $uniA->id]);
+        $shared->syncUniversities([$uniA->id => 5, $uniB->id => 7]);
+        \App\Models\StudentProfile::create([
+            'user_id' => $this->student->id, 'university_id' => $uniA->id, 'cgpa' => 3.2,
+            'verification_status' => 'approved', 'verified_at' => now(),
+        ]);
 
         $this->actingAs($this->admin)
-            ->delete('/admin/universities/' . $this->a['university']->id)
-            ->assertSessionHasErrors(['university']);
+            ->delete('/admin/universities/' . $uniA->id)
+            ->assertRedirect(route('admin.universities.index'))
+            ->assertSessionHasNoErrors();
 
-        $this->assertDatabaseHas('universities', ['id' => $this->a['university']->id]);
+        $this->assertDatabaseMissing('universities', ['id' => $uniA->id]);
+
+        // Scholarships are kept, only unassigned from the deleted university.
+        $this->assertDatabaseHas('scholarships', ['id' => $onlyA->id, 'university_id' => null]);
+        $this->assertSame([], $onlyA->fresh()->assignedUniversityIds());
+        $this->assertSame([$uniB->id], $shared->fresh()->assignedUniversityIds());
+        $this->assertSame($uniB->id, (int) $shared->fresh()->university_id);
+        $this->assertDatabaseMissing('scholarship_university', ['university_id' => $uniA->id]);
+
+        // The university's own users are deleted; other universities' and the Super Admin are not.
+        $this->assertDatabaseMissing('users', ['id' => $this->uniAdminA->id]);
+        $this->assertDatabaseHas('users', ['id' => $this->admin->id]);
+        $this->assertDatabaseHas('users', ['id' => $this->uniAdminB->id]);
+
+        // Students keep their account; profile is unlinked and must be resubmitted.
+        $this->assertDatabaseHas('users', ['id' => $this->student->id]);
+        $this->assertDatabaseHas('student_profiles', [
+            'user_id' => $this->student->id, 'university_id' => null, 'verification_status' => null, 'verified_at' => null,
+        ]);
     }
 
     public function test_university_admin_cannot_access_central_university_management(): void
