@@ -53,13 +53,20 @@
 
 {{-- SEARCH (overlaps hero) --}}
 <div class="container position-relative" style="z-index:2;">
-    <div class="search-panel reveal">
+    <div class="search-panel">
+        <div class="search-panel-head">
+            <span class="search-panel-icon"><i class="fa-solid fa-magnifying-glass"></i></span>
+            <div>
+                <h2 class="h6 fw-bold mb-0">Find your scholarship</h2>
+                <p class="text-muted small mb-0">Filter open scholarships by category, university and funding.</p>
+            </div>
+        </div>
         <form method="GET" action="{{ url('/') }}" class="row g-3 align-items-end">
-            <div class="col-12 col-md-4">
+            <div class="col-12 col-lg-6">
                 <label class="form-label" for="q">Search</label>
                 <input id="q" type="text" name="q" class="form-control form-control-lg" placeholder="Scholarship name or code" value="{{ request('q') }}">
             </div>
-            <div class="col-6 col-md-3">
+            <div class="col-6 col-lg-3">
                 <label class="form-label" for="category_id">Category</label>
                 <select id="category_id" name="category_id" class="form-select form-select-lg">
                     <option value="">All categories</option>
@@ -68,7 +75,7 @@
                     @endforeach
                 </select>
             </div>
-            <div class="col-6 col-md-3">
+            <div class="col-6 col-lg-3">
                 <label class="form-label" for="university_id">University</label>
                 <select id="university_id" name="university_id" class="form-select form-select-lg">
                     <option value="">All universities</option>
@@ -77,7 +84,7 @@
                     @endforeach
                 </select>
             </div>
-            <div class="col-6 col-md-2">
+            <div class="col-6 col-md-4 col-lg-3">
                 <label class="form-label" for="funding_type">Funding</label>
                 <select id="funding_type" name="funding_type" class="form-select form-select-lg">
                     <option value="">All</option>
@@ -85,7 +92,7 @@
                     <option value="partial" {{ request('funding_type') === 'partial' ? 'selected' : '' }}>Partial</option>
                 </select>
             </div>
-            <div class="col-6 col-md-10">
+            <div class="col-6 col-md-4 col-lg-3">
                 <label class="form-label" for="sort">Sort by</label>
                 <select id="sort" name="sort" class="form-select form-select-lg">
                     <option value="" {{ !request('sort') ? 'selected' : '' }}>Newest first</option>
@@ -94,7 +101,7 @@
                     <option value="name" {{ request('sort') === 'name' ? 'selected' : '' }}>Name</option>
                 </select>
             </div>
-            <div class="col-12 col-md-2 d-grid">
+            <div class="col-12 col-md-4 col-lg-3 ms-md-auto d-grid">
                 <button type="submit" class="btn btn-grad btn-lg rounded-pill"><i class="fa-solid fa-magnifying-glass me-1"></i> Search</button>
             </div>
         </form>

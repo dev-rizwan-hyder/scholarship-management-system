@@ -221,17 +221,31 @@ body {
     .hero-photo-card img { height: 280px; }
 }
 /* ---------- Home page: responsive layout ---------- */
-.hero-inner { padding-top: 3rem; padding-bottom: 5rem; }
+.hero-inner { padding-top: 4rem; padding-bottom: 9rem; }
 .hero-title { font-size: clamp(2rem, 1.3rem + 3vw, 3rem); }
 .hero-lead { color: #e0e7ff; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: .75rem; }
 .hero-actions .btn, .cta-actions .btn { white-space: nowrap; }
-.search-panel { padding: 1.5rem; margin-top: -44px; }
+/* Search panel overlaps the bottom of the hero (about 20% of the hero
+   height on desktop); the hero keeps matching bottom padding so its
+   content never sits under the panel. */
+.search-panel { padding: 1.75rem 2rem 2rem; margin-top: -120px; }
+.search-panel-head { display: flex; align-items: center; gap: .85rem; padding-bottom: 1.1rem; margin-bottom: 1.25rem; border-bottom: 1px solid var(--line); }
+.search-panel-icon {
+    width: 42px; height: 42px; border-radius: 12px; flex: 0 0 auto;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, #eef2ff, #e0e7ff); color: var(--indigo);
+}
+.search-panel .form-control-lg, .search-panel .form-select-lg { font-size: 1rem; border-radius: 12px; }
 .cta-title { font-size: clamp(1.6rem, 1.1rem + 2.2vw, 2.5rem); line-height: 1.2; }
 .cta-text { color: #e0e7ff; font-size: 1.1rem; }
 .cta-actions { display: flex; flex-wrap: wrap; gap: .75rem; justify-content: center; }
 .cta-band .btn-glass { border-width: 2px; }
 
+@media (max-width: 991.98px) {
+    .hero-inner { padding-bottom: 7rem; }
+    .search-panel { margin-top: -80px; }
+}
 @media (max-width: 767.98px) {
     .navbar-collapse { padding-bottom: .75rem; }
     .public-nav .nav-link { margin: .1rem 0; }
@@ -241,6 +255,8 @@ body {
     .hero-stat b { font-size: 1.3rem; }
     .hero-stat span { font-size: .75rem; display: block; line-height: 1.25; }
     .search-panel { padding: 1.1rem; border-radius: 18px; margin-top: -36px; }
+    .search-panel-head { padding-bottom: .85rem; margin-bottom: 1rem; }
+    .search-panel-icon { width: 36px; height: 36px; border-radius: 10px; }
     .search-panel .form-control-lg, .search-panel .form-select-lg { font-size: .95rem; padding-top: .55rem; padding-bottom: .55rem; border-radius: 12px; }
     .search-panel .form-label { font-size: .78rem; margin-bottom: .3rem; }
     .cta-band { padding: 2.5rem 1.25rem; border-radius: 22px; }
