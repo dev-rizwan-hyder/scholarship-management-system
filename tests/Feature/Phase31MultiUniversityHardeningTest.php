@@ -344,14 +344,22 @@ class Phase31MultiUniversityHardeningTest extends TestCase
         ]);
         $draftUnassigned = $this->makeScholarship(['name' => 'Draft Unassigned Scholarship', 'status' => 'draft']);
 
-        // Central listing shows only unassigned, filterable
+        // Central "Assigned Scholarships" listing shows every scholarship
+        // with its universities, filterable by assignment.
         $this->actingAs($this->admin)->get('/admin/unassigned-scholarships')
+            ->assertOk()
+            ->assertSee('Assigned Scholarships')
+            ->assertSee('Legacy Unassigned Scholarship')
+            ->assertSee('Already Assigned Scholarship')
+            ->assertSee($this->a['university']->name);
+
+        $this->actingAs($this->admin)->get('/admin/unassigned-scholarships?assignment=unassigned')
             ->assertOk()
             ->assertSee('Legacy Unassigned Scholarship')
             ->assertSee('Draft Unassigned Scholarship')
             ->assertDontSee('Already Assigned Scholarship');
 
-        $this->actingAs($this->admin)->get('/admin/unassigned-scholarships?status=published')
+        $this->actingAs($this->admin)->get('/admin/unassigned-scholarships?assignment=unassigned&status=published')
             ->assertOk()
             ->assertSee('Legacy Unassigned Scholarship')
             ->assertDontSee('Draft Unassigned Scholarship');
@@ -371,11 +379,55 @@ class Phase31MultiUniversityHardeningTest extends TestCase
             ->post('/admin/unassigned-scholarships/' . $unassigned->id . '/assign', [
                 'university_id' => $this->a['university']->id,
                 'academic_session_id' => $this->a['session']->id,
-            ])->assertRedirect(route('admin.scholarships.show', $unassigned->id));
+            ])->assertRedirect(route('admin.unassigned-scholarships.assign-form', $unassigned->id));
 
         $fresh = $unassigned->fresh();
         $this->assertSame($this->a['university']->id, $fresh->university_id);
         $this->assertSame($this->a['session']->id, $fresh->academic_session_id);
+    }
+
+    public function test_assigned_scholarship_can_gain_and_lose_universities(): void
+    {
+        $uniA = $this->a['university'];
+        $uniB = $this->b['university'];
+        $sch = $this->makeScholarship(['name' => 'Multi Uni Scholarship', 'university_id' => $uniA->id]);
+        $sch->update(['academic_session_id' => $this->a['session']->id]);
+
+        // Assign page lists current universities with a remove option
+        $this->actingAs($this->admin)->get('/admin/unassigned-scholarships/' . $sch->id . '/assign')
+            ->assertOk()
+            ->assertSee('Currently assigned universities')
+            ->assertSee($uniA->name)
+            ->assertSee(route('admin.unassigned-scholarships.unassign', [$sch->id, $uniA->id]), false);
+
+        // Re-assigning the same university is rejected
+        $this->actingAs($this->admin)->post('/admin/unassigned-scholarships/' . $sch->id . '/assign', [
+            'university_id' => $uniA->id,
+        ])->assertSessionHasErrors(['university_id']);
+
+        // Adding a second university keeps the first; the single-university session is cleared
+        $this->actingAs($this->admin)->post('/admin/unassigned-scholarships/' . $sch->id . '/assign', [
+            'university_id' => $uniB->id, 'available_seats' => 4,
+        ])->assertRedirect(route('admin.unassigned-scholarships.assign-form', $sch->id));
+        $fresh = $sch->fresh();
+        $this->assertEqualsCanonicalizing([$uniA->id, $uniB->id], $fresh->assignedUniversityIds());
+        $this->assertSame(4, $fresh->seatsFor($uniB->id));
+        $this->assertNull($fresh->academic_session_id);
+
+        // Removing one leaves the other
+        $this->actingAs($this->admin)->delete(route('admin.unassigned-scholarships.unassign', [$sch->id, $uniA->id]))
+            ->assertRedirect(route('admin.unassigned-scholarships.assign-form', $sch->id));
+        $this->assertSame([$uniB->id], $sch->fresh()->assignedUniversityIds());
+        $this->assertSame($uniB->id, (int) $sch->fresh()->university_id);
+
+        // Removing a university that is not assigned is a 404; university admins are forbidden
+        $this->actingAs($this->admin)->delete(route('admin.unassigned-scholarships.unassign', [$sch->id, $uniA->id]))->assertNotFound();
+        $this->actingAs($this->uniAdminA)->delete(route('admin.unassigned-scholarships.unassign', [$sch->id, $uniB->id]))->assertForbidden();
+
+        // Removing the last one makes it unassigned again
+        $this->actingAs($this->admin)->delete(route('admin.unassigned-scholarships.unassign', [$sch->id, $uniB->id]))->assertRedirect();
+        $this->assertTrue($sch->fresh()->isUnassigned());
+        $this->assertNull($sch->fresh()->university_id);
     }
 
     public function test_scholarship_assignment_safeguards_preserve_history(): void

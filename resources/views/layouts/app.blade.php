@@ -181,7 +181,7 @@
             <a class="nav-link {{ request()->routeIs('admin.university-admins.*') ? 'active' : '' }}" href="{{ route('admin.university-admins.index') }}"><i class="fa-solid fa-user-shield"></i> University Admins</a>
             <a class="nav-link {{ request()->routeIs('admin.students.*') ? 'active' : '' }}" href="{{ route('admin.students.index') }}"><i class="fa-solid fa-user-graduate"></i> Student Affiliations</a>
             <a class="nav-link {{ request()->routeIs('admin.sessions.*') ? 'active' : '' }}" href="{{ route('admin.sessions.index') }}"><i class="fa-regular fa-calendar-days"></i> Academic Sessions</a>
-            <a class="nav-link {{ request()->routeIs('admin.unassigned-scholarships.*') ? 'active' : '' }}" href="{{ route('admin.unassigned-scholarships.index') }}"><i class="fa-solid fa-award"></i> Unassigned Scholarships</a>
+            <a class="nav-link {{ request()->routeIs('admin.unassigned-scholarships.*') ? 'active' : '' }}" href="{{ route('admin.unassigned-scholarships.index') }}"><i class="fa-solid fa-award"></i> Assigned Scholarships</a>
         @elseif(auth()->user()->isUniversityAdmin())
             <a class="nav-link {{ request()->routeIs('university_admin.dashboard') ? 'active' : '' }}" href="{{ route('university_admin.dashboard') }}"><i class="fa-solid fa-gauge"></i> Dashboard</a>
             <a class="nav-link {{ request()->routeIs('profile.*') ? 'active' : '' }}" href="{{ route('profile.index') }}"><i class="fa-solid fa-circle-user"></i> My Profile</a>

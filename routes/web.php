@@ -232,7 +232,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
         $incompleteAssessments = \App\Models\TeacherStudent::get(['teacher_id', 'student_id'])
             ->reject(fn ($ts) => $completeMarkPairs->has($ts->teacher_id . ':' . $ts->student_id))->count();
         $workflow = [
-            ['Unassigned scholarships (not visible to students)', $stats['unassigned_scholarships'], route('admin.unassigned-scholarships.index'), 'fa-link-slash'],
+            ['Unassigned scholarships (not visible to students)', $stats['unassigned_scholarships'], route('admin.unassigned-scholarships.index', ['assignment' => 'unassigned']), 'fa-link-slash'],
             ['Student profiles awaiting university verification', \App\Models\StudentProfile::where('verification_status', 'pending')->count(), route('admin.student-verifications.index'), 'fa-user-check'],
             ['Applications awaiting review', $stats['pending'], route('admin.applications.index', ['status' => 'Pending']), 'fa-file-circle-question'],
             ['Approved students awaiting interview assignment', Application::where('status', 'Approved')->whereNotIn('student_id', $assignedStudentIds->all() ?: [0])->count(), route('admin.teacher-panels.create'), 'fa-user-clock'],
@@ -365,8 +365,10 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/students/{profile}/affiliation/edit', [StudentAffiliationController::class, 'edit'])->name('students.affiliation.edit');
     Route::put('/students/{profile}/affiliation', [StudentAffiliationController::class, 'update'])->name('students.affiliation.update');
 
-    // Unassigned scholarships (central admin only)
+    // Assigned Scholarships: assign / remove universities (central admin only).
+    // URLs keep their original "unassigned-scholarships" path for existing links.
     Route::get('/unassigned-scholarships', [UnassignedScholarshipController::class, 'index'])->name('unassigned-scholarships.index');
+    Route::delete('/unassigned-scholarships/{scholarship}/universities/{university}', [UnassignedScholarshipController::class, 'unassign'])->name('unassigned-scholarships.unassign');
     Route::get('/unassigned-scholarships/{scholarship}/assign', [UnassignedScholarshipController::class, 'assignForm'])->name('unassigned-scholarships.assign-form');
     Route::post('/unassigned-scholarships/{scholarship}/assign', [UnassignedScholarshipController::class, 'assign'])->name('unassigned-scholarships.assign');
 
