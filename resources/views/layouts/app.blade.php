@@ -183,18 +183,17 @@
             <a class="nav-link {{ request()->routeIs('profile.*') ? 'active' : '' }}" href="{{ route('profile.index') }}"><i class="fa-solid fa-circle-user"></i> My Profile</a>
         @elseif(auth()->user()->isUniversityAdmin())
             <a class="nav-link {{ request()->routeIs('university_admin.dashboard') ? 'active' : '' }}" href="{{ route('university_admin.dashboard') }}"><i class="fa-solid fa-gauge"></i> Dashboard</a>
-            <a class="nav-link {{ request()->routeIs('profile.*') ? 'active' : '' }}" href="{{ route('profile.index') }}"><i class="fa-solid fa-circle-user"></i> My Profile</a>
-            <a class="nav-link {{ request()->routeIs('university_admin.student-verifications.*') ? 'active' : '' }}" href="{{ route('university_admin.student-verifications.index') }}"><i class="fa-solid fa-user-check"></i> Student Verification</a>
             <a class="nav-link {{ request()->routeIs('university_admin.scholarships.*') ? 'active' : '' }}" href="{{ route('university_admin.scholarships.index') }}"><i class="fa-solid fa-award"></i> Scholarships</a>
+            <a class="nav-link {{ request()->routeIs('university_admin.students.*') ? 'active' : '' }}" href="{{ route('university_admin.students.index') }}"><i class="fa-solid fa-user-graduate"></i> Students</a>
+            <a class="nav-link {{ request()->routeIs('university_admin.student-verifications.*') ? 'active' : '' }}" href="{{ route('university_admin.student-verifications.index') }}"><i class="fa-solid fa-user-check"></i> Student Verification</a>
+            <a class="nav-link {{ request()->routeIs('university_admin.sessions.*') ? 'active' : '' }}" href="{{ route('university_admin.sessions.index') }}"><i class="fa-regular fa-calendar-days"></i> Academic Sessions</a>
+            <a class="nav-link {{ request()->routeIs('university_admin.budget.allocation') ? 'active' : '' }}" href="{{ route('university_admin.budget.allocation') }}"><i class="fa-solid fa-wallet"></i> Budget Allocation</a>
             <a class="nav-link {{ request()->routeIs('university_admin.applications.*') ? 'active' : '' }}" href="{{ route('university_admin.applications.index') }}"><i class="fa-solid fa-file-lines"></i> Applications</a>
             <a class="nav-link {{ request()->routeIs('documents.*') ? 'active' : '' }}" href="{{ route('documents.index') }}"><i class="fa-solid fa-folder-open"></i> Documents</a>
             <a class="nav-link {{ request()->routeIs('university_admin.interviews.*') ? 'active' : '' }}" href="{{ route('university_admin.interviews.index') }}"><i class="fa-solid fa-calendar-check"></i> Interview Monitoring</a>
             <a class="nav-link {{ request()->routeIs('university_admin.merit-lists.*') || request()->routeIs('university_admin.merit-entries.*') ? 'active' : '' }}" href="{{ route('university_admin.merit-lists.index') }}"><i class="fa-solid fa-ranking-star"></i> Merit Review &amp; Results</a>
             <a class="nav-link {{ request()->routeIs('university_admin.reports.*') ? 'active' : '' }}" href="{{ route('university_admin.reports.index') }}"><i class="fa-solid fa-file-csv"></i> Reports</a>
-            <div class="text-uppercase small px-3 mt-3 mb-1" style="color:#818cf8; letter-spacing:.08em;">My University</div>
-            <a class="nav-link {{ request()->routeIs('university_admin.sessions.*') ? 'active' : '' }}" href="{{ route('university_admin.sessions.index') }}"><i class="fa-regular fa-calendar-days"></i> Academic Sessions</a>
-            <a class="nav-link {{ request()->routeIs('university_admin.budget.allocation') ? 'active' : '' }}" href="{{ route('university_admin.budget.allocation') }}"><i class="fa-solid fa-wallet"></i> Budget Allocation</a>
-            <a class="nav-link {{ request()->routeIs('university_admin.students.*') ? 'active' : '' }}" href="{{ route('university_admin.students.index') }}"><i class="fa-solid fa-user-graduate"></i> Students</a>
+            <a class="nav-link {{ request()->routeIs('profile.*') ? 'active' : '' }}" href="{{ route('profile.index') }}"><i class="fa-solid fa-circle-user"></i> My Profile</a>
         @elseif(auth()->user()->isTeacher())
             <a class="nav-link {{ request()->routeIs('teacher.dashboard') ? 'active' : '' }}" href="{{ route('teacher.dashboard') }}"><i class="fa-solid fa-gauge"></i> Dashboard</a>
             <a class="nav-link {{ request()->routeIs('profile.*') ? 'active' : '' }}" href="{{ route('profile.index') }}"><i class="fa-solid fa-circle-user"></i> My Profile</a>

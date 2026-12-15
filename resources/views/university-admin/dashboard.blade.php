@@ -9,7 +9,16 @@
     .dashboard-header p { color: #64748b; font-size: .95rem; margin: 0; }
     .university-badge { display: inline-flex; align-items: center; gap: 8px; background: #eff6ff; color: #0369a1; padding: 8px 12px; border-radius: 6px; font-size: .9rem; font-weight: 500; margin-top: 8px; }
     
-    .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 32px; }
+    .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 8px; }
+    .action-grid.workflow-grid { grid-template-columns: repeat(3, 1fr); }
+    .workflow-grid .action-card { display: flex; align-items: center; gap: 14px; text-align: left; padding: 16px 18px; }
+    .workflow-grid .action-card i { margin: 0; width: 44px; height: 44px; border-radius: 10px; background: #eff6ff; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; flex-shrink: 0; }
+    /* Each group fills the full width: Students 2, Applications 3, Interviews 3, Merit & Results 4. */
+    .stat-grid.stat-cols-2 { grid-template-columns: repeat(2, 1fr); }
+    .stat-grid.stat-cols-3 { grid-template-columns: repeat(3, 1fr); }
+    @media (max-width: 1200px) { .stat-grid.stat-cols-4 { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 992px) { .stat-grid, .stat-grid.stat-cols-3, .action-grid.workflow-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 576px) { .stat-grid, .stat-grid.stat-cols-2, .stat-grid.stat-cols-3, .stat-grid.stat-cols-4, .action-grid.workflow-grid { grid-template-columns: 1fr; } }
     .stat-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 18px; transition: all 0.3s ease; display: flex; align-items: flex-start; gap: 14px; }
     .stat-card:hover { transform: translateY(-3px); box-shadow: 0 8px 16px rgba(0, 0, 0, 0.08); border-color: #cbd5e1; }
     .stat-icon { width: 44px; height: 44px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; color: #fff; flex-shrink: 0; }
@@ -44,41 +53,8 @@
     <div class="alert alert-danger"><i class="fa-solid fa-triangle-exclamation me-1"></i> Your account is not linked to a university yet, so no university records are available. Please ask the Super Admin to assign your university under <em>University Admins</em>.</div>
 @else
 
-<div class="section-header"><h5>Pending Actions</h5></div>
-@forelse($pendingActions as $action)
-    <div class="alert alert-{{ $action['tone'] }} d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
-        <span><i class="fa-solid {{ $action['icon'] }} me-2"></i>{{ $action['text'] }}</span>
-        <a href="{{ $action['url'] }}" class="btn btn-sm btn-{{ $action['tone'] === 'primary' ? 'primary' : 'dark' }}">{{ $action['cta'] }}</a>
-    </div>
-@empty
-    <div class="alert alert-success mb-2"><i class="fa-solid fa-circle-check me-2"></i>Nothing needs your attention right now.</div>
-@endforelse
-
-<div class="section-header"><h5>Your Workflow</h5></div>
 @php
-    $steps = [
-        ['n' => 1, 'icon' => 'fa-user-check', 'title' => 'Student Verification', 'desc' => ($stats['profiles_pending'] ?? 0) . ' awaiting verification', 'url' => route('university_admin.student-verifications.index')],
-        ['n' => 2, 'icon' => 'fa-award', 'title' => 'Scholarships', 'desc' => ($stats['published'] ?? 0) . ' published of ' . ($stats['scholarships'] ?? 0), 'url' => route('university_admin.scholarships.index')],
-        ['n' => 3, 'icon' => 'fa-file-lines', 'title' => 'Applications', 'desc' => ($stats['pending'] ?? 0) . ' awaiting review', 'url' => route('university_admin.applications.index')],
-        ['n' => 4, 'icon' => 'fa-folder-open', 'title' => 'Document Review', 'desc' => ($stats['documents_pending'] ?? 0) . ' to verify', 'url' => route('documents.index')],
-        ['n' => 5, 'icon' => 'fa-calendar-check', 'title' => 'Interview Monitoring', 'desc' => ($stats['interviews_completed'] ?? 0) . ' completed', 'url' => route('university_admin.interviews.index')],
-        ['n' => 6, 'icon' => 'fa-ranking-star', 'title' => 'Merit Review', 'desc' => ($stats['merit_awaiting_review'] ?? 0) . ' need recommendations', 'url' => route('university_admin.merit-lists.index')],
-        ['n' => 7, 'icon' => 'fa-trophy', 'title' => 'Final Results', 'desc' => ($stats['published_lists'] ?? 0) . ' published', 'url' => route('university_admin.merit-lists.index', ['status' => 'published'])],
-        ['n' => 8, 'icon' => 'fa-wallet', 'title' => 'Budget Allocation', 'desc' => 'View your allocation', 'url' => route('university_admin.budget.allocation')],
-        ['n' => 9, 'icon' => 'fa-file-csv', 'title' => 'Reports', 'desc' => 'CSV exports', 'url' => route('university_admin.reports.index')],
-    ];
-@endphp
-<div class="action-grid" style="grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));">
-    @foreach($steps as $step)
-        <a href="{{ $step['url'] }}" class="action-card">
-            <i class="fa-solid {{ $step['icon'] }}"></i>
-            <h6><span class="text-muted">{{ $step['n'] }}.</span> {{ $step['title'] }}</h6>
-            <div class="small text-muted mt-1">{{ $step['desc'] }}</div>
-        </a>
-    @endforeach
-</div>
-
-@php
+    $groupColumns = ['Students' => 2, 'Applications' => 3, 'Interviews' => 3, 'Merit & Results' => 4];
     $groups = [
         'Students' => [
             ['Profiles Awaiting Verification', $stats['profiles_pending'] ?? 0, 'fa-user-clock', '#f59e0b'],
@@ -107,7 +83,7 @@
 @endphp
 @foreach($groups as $title => $cards)
     <div class="section-header"><h5>{{ $title }}</h5></div>
-    <div class="stat-grid">
+    <div class="stat-grid stat-cols-{{ $groupColumns[$title] ?? 4 }}">
         @foreach($cards as [$label, $value, $icon, $color])
             <div class="stat-card">
                 <div class="stat-icon" style="background: {{ $color }};"><i class="fa-solid {{ $icon }}"></i></div>
@@ -164,6 +140,42 @@
             </tbody>
         </table>
     </div>
+</div>
+
+<div class="section-header"><h5>Pending Actions</h5></div>
+@forelse($pendingActions as $action)
+    <div class="alert alert-{{ $action['tone'] }} d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+        <span><i class="fa-solid {{ $action['icon'] }} me-2"></i>{{ $action['text'] }}</span>
+        <a href="{{ $action['url'] }}" class="btn btn-sm btn-{{ $action['tone'] === 'primary' ? 'primary' : 'dark' }}">{{ $action['cta'] }}</a>
+    </div>
+@empty
+    <div class="alert alert-success mb-2"><i class="fa-solid fa-circle-check me-2"></i>Nothing needs your attention right now.</div>
+@endforelse
+
+<div class="section-header"><h5>Your Workflow</h5></div>
+@php
+    $steps = [
+        ['n' => 1, 'icon' => 'fa-user-check', 'title' => 'Student Verification', 'desc' => ($stats['profiles_pending'] ?? 0) . ' awaiting verification', 'url' => route('university_admin.student-verifications.index')],
+        ['n' => 2, 'icon' => 'fa-award', 'title' => 'Scholarships', 'desc' => ($stats['published'] ?? 0) . ' published of ' . ($stats['scholarships'] ?? 0), 'url' => route('university_admin.scholarships.index')],
+        ['n' => 3, 'icon' => 'fa-file-lines', 'title' => 'Applications', 'desc' => ($stats['pending'] ?? 0) . ' awaiting review', 'url' => route('university_admin.applications.index')],
+        ['n' => 4, 'icon' => 'fa-folder-open', 'title' => 'Document Review', 'desc' => ($stats['documents_pending'] ?? 0) . ' to verify', 'url' => route('documents.index')],
+        ['n' => 5, 'icon' => 'fa-calendar-check', 'title' => 'Interview Monitoring', 'desc' => ($stats['interviews_completed'] ?? 0) . ' completed', 'url' => route('university_admin.interviews.index')],
+        ['n' => 6, 'icon' => 'fa-ranking-star', 'title' => 'Merit Review', 'desc' => ($stats['merit_awaiting_review'] ?? 0) . ' need recommendations', 'url' => route('university_admin.merit-lists.index')],
+        ['n' => 7, 'icon' => 'fa-trophy', 'title' => 'Final Results', 'desc' => ($stats['published_lists'] ?? 0) . ' published', 'url' => route('university_admin.merit-lists.index', ['status' => 'published'])],
+        ['n' => 8, 'icon' => 'fa-wallet', 'title' => 'Budget Allocation', 'desc' => 'View your allocation', 'url' => route('university_admin.budget.allocation')],
+        ['n' => 9, 'icon' => 'fa-file-csv', 'title' => 'Reports', 'desc' => 'CSV exports', 'url' => route('university_admin.reports.index')],
+    ];
+@endphp
+<div class="action-grid workflow-grid">
+    @foreach($steps as $step)
+        <a href="{{ $step['url'] }}" class="action-card">
+            <i class="fa-solid {{ $step['icon'] }}"></i>
+            <div>
+                <h6><span class="text-muted">{{ $step['n'] }}.</span> {{ $step['title'] }}</h6>
+                <div class="small text-muted mt-1">{{ $step['desc'] }}</div>
+            </div>
+        </a>
+    @endforeach
 </div>
 @endif
 
