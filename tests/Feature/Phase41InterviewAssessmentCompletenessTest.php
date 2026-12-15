@@ -479,7 +479,7 @@ class Phase41InterviewAssessmentCompletenessTest extends TestCase
             ->assertSee('Assessment incomplete')
             ->assertSee('pending: Q2, Q3');
 
-        $this->actingAs($this->teacher1)->get('/teacher/total-marks')
+        $this->actingAs($this->teacher1)->get('/teacher/marks')
             ->assertOk()
             ->assertSee('In Progress (1/3)');
     }

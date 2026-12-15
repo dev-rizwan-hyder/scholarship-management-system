@@ -198,9 +198,7 @@
             <a class="nav-link {{ request()->routeIs('teacher.dashboard') ? 'active' : '' }}" href="{{ route('teacher.dashboard') }}"><i class="fa-solid fa-gauge"></i> Dashboard</a>
             <a class="nav-link {{ request()->routeIs('teacher.upcoming-interviews') ? 'active' : '' }}" href="{{ route('teacher.upcoming-interviews') }}"><i class="fa-regular fa-calendar-check"></i> Upcoming Interviews</a>
             <a class="nav-link {{ request()->routeIs('teacher.panels.*') ? 'active' : '' }}" href="{{ route('teacher.panels.index') }}"><i class="fa-solid fa-users"></i> My Panels</a>
-            <a class="nav-link {{ request()->routeIs('documents.*') ? 'active' : '' }}" href="{{ route('documents.index') }}"><i class="fa-solid fa-folder-open"></i> Documents</a>
-            <a class="nav-link {{ request()->routeIs('teacher.marks.*') ? 'active' : '' }}" href="{{ route('teacher.marks.index') }}"><i class="fa-solid fa-pen-to-square"></i> Enter Marks</a>
-            <a class="nav-link {{ request()->routeIs('teacher.total-marks') ? 'active' : '' }}" href="{{ route('teacher.total-marks') }}"><i class="fa-solid fa-chart-simple"></i> Total Marks</a>
+            <a class="nav-link {{ request()->routeIs('teacher.marks.*') || request()->routeIs('teacher.total-marks') ? 'active' : '' }}" href="{{ route('teacher.marks.index') }}"><i class="fa-solid fa-star"></i> Interview Marks</a>
             <a class="nav-link {{ request()->routeIs('profile.*') ? 'active' : '' }}" href="{{ route('profile.index') }}"><i class="fa-solid fa-circle-user"></i> My Profile</a>
         @elseif(auth()->user()->isStudent())
             <a class="nav-link {{ request()->routeIs('student.dashboard') ? 'active' : '' }}" href="{{ route('student.dashboard') }}"><i class="fa-solid fa-gauge"></i> Dashboard</a>

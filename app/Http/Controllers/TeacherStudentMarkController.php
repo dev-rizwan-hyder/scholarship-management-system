@@ -44,7 +44,7 @@ class TeacherStudentMarkController extends Controller
             return response()->json($query->paginate($perPage));
         }
 
-        // Teacher total marks view
+        // Panelist "Interview Marks" page: assigned students + their marks
         if ($user->isTeacher()) {
             return view('teacher.total-marks', ['students' => $this->teacherAssessmentRows($user)]);
         }
@@ -123,7 +123,7 @@ class TeacherStudentMarkController extends Controller
             ? 'Marks submitted successfully! Assessment complete.'
             : 'Partial marks saved. Assessment still incomplete — pending: Q' . implode(', Q', $marks->pendingQuestions()) . '.';
 
-        return redirect()->route('teacher.total-marks')->with('success', $message);
+        return redirect()->route('teacher.marks.index')->with('success', $message);
     }
 
     public function show(TeacherStudentMark $teacherStudentMark)
@@ -231,16 +231,21 @@ class TeacherStudentMarkController extends Controller
         return view('teacher.marks-students', compact('student', 'existingMarks', 'maxPerQuestion', 'panel'));
     }
 
+    /** Old "Total Marks" URL: the same list now lives on the Interview Marks page. */
     public function totalMarks()
     {
-        return view('teacher.total-marks', ['students' => $this->teacherAssessmentRows(Auth::user())]);
+        return redirect()->route('teacher.marks.index');
     }
 
     /** The teacher's assigned students with their own assessment status and correct maximum. */
     private function teacherAssessmentRows(User $user)
     {
         return TeacherStudent::where('teacher_id', $user->id)
-            ->with(['student', 'panel', 'teacher.teacherPanels.panel', 'student.marks' => fn($q) => $q->where('teacher_id', $user->id)])
+            ->with([
+                'student.applications' => fn ($q) => $q->with('scholarship')->orderByRaw("CASE WHEN status = 'Approved' THEN 0 ELSE 1 END")->orderByDesc('id'),
+                'panel.university', 'teacher.teacherPanels.panel.university',
+                'student.marks' => fn ($q) => $q->where('teacher_id', $user->id),
+            ])
             ->get()
             ->filter(fn ($ts) => $ts->student !== null)
             ->map(function ($ts) {

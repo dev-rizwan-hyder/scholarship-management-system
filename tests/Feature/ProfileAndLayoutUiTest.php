@@ -119,7 +119,7 @@ class ProfileAndLayoutUiTest extends TestCase
         $this->assertPageHasSidebar($this->actingAs($this->teacher)->get('/teacher/panels'));
         $this->assertPageHasSidebar($this->actingAs($this->teacher)->get('/teacher/marks'));
         $this->assertPageHasSidebar($this->actingAs($this->teacher)->get('/teacher/marks/create/' . $this->student->id));
-        $this->assertPageHasSidebar($this->actingAs($this->teacher)->get('/teacher/total-marks'));
+        $this->actingAs($this->teacher)->get('/teacher/total-marks')->assertRedirect(route('teacher.marks.index'));
         $this->assertPageHasSidebar($this->actingAs($this->teacher)->get('/teacher/upcoming-interviews'));
         $this->assertPageHasSidebar($this->actingAs($this->teacher)->get('/teacher/panels/' . $this->panel->id . '/students'));
     }

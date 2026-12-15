@@ -39,6 +39,11 @@ class DocumentController extends Controller
         $perPage = $this->validatedPerPage($request);
         $user = Auth::user();
 
+        // Panelists no longer have a Documents page; their work is on Interview Marks.
+        if ($user->isTeacher() && !$request->expectsJson()) {
+            return redirect()->route('teacher.marks.index');
+        }
+
         $query = $this->scopedDocumentsQuery($user)
             ->with(['application.student', 'application.scholarship', 'reviewer'])
             ->when($request->filled('application_id'), fn ($q) => $q->where('application_id', (int) $request->input('application_id')))

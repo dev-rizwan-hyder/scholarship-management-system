@@ -516,7 +516,7 @@ class WorkflowConsistencyTest extends TestCase
         $this->assertSame(1, $response->viewData('stats')['incomplete_assessments']);
         $response->assertSee('Your next step')->assertSee('Completed')->assertSee('Not Started')->assertSee('Review Marks');
 
-        $this->actingAs($this->teacher)->get('/teacher/total-marks')->assertOk()->assertSee('150 / 300');
+        $this->actingAs($this->teacher)->get('/teacher/marks')->assertOk()->assertSee('150 / 300');
     }
 
     public function test_super_admin_dashboard_workflow_queue(): void

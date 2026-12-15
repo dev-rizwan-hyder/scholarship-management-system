@@ -90,10 +90,11 @@ class StudentBrowseScholarshipsTest extends TestCase
         $this->actingAs($this->student)->get(route('student.dashboard'))
             ->assertOk()->assertDontSee($documentsHref, false);
 
-        // Other roles keep their Documents sidebar link.
+        // Panelists no longer have a Documents page either; the URL sends them to Interview Marks.
         $teacher = $this->makeUser('teacher@browse.test', 'teacher');
         $this->actingAs($teacher)->get(route('teacher.dashboard'))
-            ->assertOk()->assertSee($documentsHref, false);
+            ->assertOk()->assertDontSee($documentsHref, false)->assertSee('Interview Marks');
+        $this->actingAs($teacher)->get('/documents')->assertRedirect(route('teacher.marks.index'));
     }
 
     public function test_student_dashboard_browse_action_opens_in_app_browse_page(): void

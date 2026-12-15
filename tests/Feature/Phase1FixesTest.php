@@ -93,7 +93,7 @@ class Phase1FixesTest extends TestCase
 
         $this->actingAs($this->teacher)->get('/teacher/panels')->assertOk()->assertSee('Panel Alpha');
         $this->actingAs($this->teacher)->get('/teacher/panels/' . $this->panel->id . '/students')->assertOk()->assertSee('Student');
-        $this->actingAs($this->teacher)->get('/teacher/total-marks')->assertOk();
+        $this->actingAs($this->teacher)->get('/teacher/total-marks')->assertRedirect(route('teacher.marks.index'));
         $this->actingAs($this->teacher)->get('/teacher/marks')->assertOk();
         $this->actingAs($this->teacher)->get('/teacher/upcoming-interviews')->assertOk()->assertSee('Panel Alpha');
         $this->actingAs($this->teacher)->get('/teacher/dashboard')->assertOk();

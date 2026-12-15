@@ -129,14 +129,9 @@
         <p>View all your assigned interview panels</p>
     </a>
     <a href="{{ route('teacher.marks.index') }}" class="action-card">
-        <i class="fa-solid fa-pen-to-square"></i>
-        <h6>Enter Marks</h6>
-        <p>Evaluate and score your students</p>
-    </a>
-    <a href="{{ route('teacher.total-marks') }}" class="action-card">
-        <i class="fa-solid fa-chart-simple"></i>
-        <h6>Assessment Summary</h6>
-        <p>View all your assessments progress</p>
+        <i class="fa-solid fa-star"></i>
+        <h6>Interview Marks</h6>
+        <p>Your assigned students — enter and review their marks</p>
     </a>
     <a href="{{ route('teacher.upcoming-interviews') }}" class="action-card">
         <i class="fa-regular fa-calendar-check"></i>
