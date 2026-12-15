@@ -210,7 +210,7 @@
                 <tbody>
                     @foreach($interview['assignments'] as $assignment)
                         <tr>
-                            <td>{{ $assignment['panel_name'] ?? '—' }}</td>
+                            <td>{{ $assignment['panel_name'] ?? '—' }}@include('partials.panel-place', ['panel' => null, 'location' => $assignment['location'] ?? null, 'university' => $assignment['university'] ?? null])</td>
                             <td>{{ $assignment['teacher_name'] ?? '—' }}</td>
                             <td>{{ $assignment['date'] ?? 'To be confirmed' }}</td>
                             <td>{{ $assignment['time'] ?? '—' }}</td>

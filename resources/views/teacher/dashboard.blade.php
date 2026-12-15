@@ -97,7 +97,7 @@
                         @php $panel = $assignment->resolvedPanel(); @endphp
                         <tr>
                             <td>{{ $assignment->student?->name }}</td>
-                            <td>{{ $panel?->panel_name ?? '—' }}</td>
+                            <td>{{ $panel?->panel_name ?? '—' }}@include('partials.panel-place', ['panel' => $panel])</td>
                             <td>{{ $panel?->panel_date ? $panel->panel_date->format('d M Y') : 'Schedule to be confirmed' }}</td>
                             <td>{{ $panel && $panel->panel_start && $panel->panel_end ? \Carbon\Carbon::parse($panel->panel_start)->format('h:i A') . ' - ' . \Carbon\Carbon::parse($panel->panel_end)->format('h:i A') : '—' }}</td>
                             @php $mk = $assignment->my_mark; $marked = $mk ? $mk->markedCount() : 0; @endphp

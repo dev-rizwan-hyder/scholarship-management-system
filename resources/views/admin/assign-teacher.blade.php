@@ -144,6 +144,8 @@
                             <option value="{{ $panel->id }}" {{ (string) old('panel_id', request('panel_id')) === (string) $panel->id ? 'selected' : '' }}>
                                 {{ $panel->panel_name }}
                                 @if ($panel->panel_date) · {{ $panel->panel_date->format('d M Y') }} @endif
+                                @if ($panel->interview_location) · {{ $panel->interview_location }} @endif
+                                @if ($panel->university) · {{ $panel->university->name }} @endif
                                 ({{ $panel->panel_start ? \Carbon\Carbon::parse($panel->panel_start)->format('h:i A') : '—' }} - {{ $panel->panel_end ? \Carbon\Carbon::parse($panel->panel_end)->format('h:i A') : '—' }})
                                 — {{ $panel->teacherPanels->count() }} panelist(s)
                             </option>
@@ -224,7 +226,7 @@
                     <tr>
                         <td class="fw-semibold">{{ $assignment->student?->name }}</td>
                         <td>{{ $scholarshipName }}</td>
-                        <td>{{ $panel?->panel_name ?? '—' }}</td>
+                        <td>{{ $panel?->panel_name ?? '—' }}@include('partials.panel-place', ['panel' => $panel])</td>
                         <td>{{ $assignment->teacher?->name ?? '—' }}</td>
                         <td>{{ $panel?->panel_date ? $panel->panel_date->format('d M Y') : '—' }}</td>
                         <td>{{ $panel && $panel->panel_start && $panel->panel_end ? \Carbon\Carbon::parse($panel->panel_start)->format('h:i A') . ' - ' . \Carbon\Carbon::parse($panel->panel_end)->format('h:i A') : '—' }}</td>

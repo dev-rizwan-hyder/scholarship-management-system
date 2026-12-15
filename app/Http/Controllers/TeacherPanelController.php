@@ -273,7 +273,7 @@ class TeacherPanelController extends Controller
     public function teacherIndex()
     {
         $teacherId = Auth::id();
-        $panels = Panel::whereHas('teacherPanels', fn($q) => $q->where('teacher_id', $teacherId))
+        $panels = Panel::with('university')->whereHas('teacherPanels', fn($q) => $q->where('teacher_id', $teacherId))
             ->orderBy('panel_start')
             ->get();
 

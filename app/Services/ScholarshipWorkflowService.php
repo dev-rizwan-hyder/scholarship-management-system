@@ -99,6 +99,8 @@ class ScholarshipWorkflowService
             'time' => $panel && $panel->panel_start && $panel->panel_end
                 ? Carbon::parse($panel->panel_start)->format('h:i A') . ' - ' . Carbon::parse($panel->panel_end)->format('h:i A')
                 : null,
+            'location' => $panel?->interview_location ?: null,
+            'university' => $panel?->university?->name,
         ];
     }
 

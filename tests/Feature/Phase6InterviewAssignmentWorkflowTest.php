@@ -252,6 +252,53 @@ class Phase6InterviewAssignmentWorkflowTest extends TestCase
     // 10-13: dashboard visibility and scoping
     // ---------------------------------------------------------------
 
+    public function test_panel_location_and_university_are_saved_and_shown_everywhere(): void
+    {
+        $univ = University::where('code', 'WFU6')->firstOrFail();
+
+        // Super Admin sets both fields on the panel form
+        $this->actingAs($this->admin)->get(route('admin.panels.edit', $this->panel->id))
+            ->assertOk()->assertSee('Interview Location')->assertSee('name="university_id"', false);
+        $this->actingAs($this->admin)->put(route('admin.panels.update', $this->panel->id), [
+            'panel_name' => 'Unique Alpha Panel', 'panel_date' => '2026-12-20',
+            'panel_start' => '09:00', 'panel_end' => '10:00',
+            'interview_location' => 'Admin Block Room 204', 'university_id' => $univ->id,
+        ])->assertRedirect(route('admin.panels.index'));
+        $this->assertDatabaseHas('panels', ['id' => $this->panel->id, 'interview_location' => 'Admin Block Room 204', 'university_id' => $univ->id]);
+
+        $this->actingAs($this->admin)->get(route('admin.panels.index'))
+            ->assertOk()->assertSee('Admin Block Room 204')->assertSee('Workflow University');
+
+        $this->assignViaPage()->assertSessionHas('success');
+
+        $this->actingAs($this->admin)->get(route('admin.teacher-panels.create'))->assertOk()->assertSee('Admin Block Room 204');
+        $this->actingAs($this->teacher1)->get(route('teacher.dashboard'))->assertOk()->assertSee('Admin Block Room 204')->assertSee('Workflow University');
+        $this->actingAs($this->teacher1)->get(route('teacher.panels.index'))->assertOk()->assertSee('Admin Block Room 204');
+        $this->actingAs($this->teacher1)->get(route('teacher.upcoming-interviews'))->assertOk()->assertSee('Admin Block Room 204');
+        $this->actingAs($this->approvedStudent)->get(route('student.dashboard'))->assertOk()->assertSee('Admin Block Room 204')->assertSee('Workflow University');
+        $this->actingAs($this->uniAdmin)->get(route('university_admin.interviews.index'))->assertOk()->assertSee('Admin Block Room 204');
+
+        // The invitation email carries the venue and university
+        $invite = $this->mailsTo($this->approvedStudent->email, 'emails.interview-invitation')[0]->render();
+        $this->assertStringContainsString('Admin Block Room 204', $invite);
+        $this->assertStringContainsString('Workflow University', $invite);
+    }
+
+    public function test_changing_panel_location_notifies_assigned_people(): void
+    {
+        $this->assignViaPage()->assertSessionHas('success');
+
+        $this->actingAs($this->admin)->put(route('admin.panels.update', $this->panel->id), [
+            'panel_name' => 'Unique Alpha Panel', 'panel_date' => '2026-12-20',
+            'panel_start' => '09:00', 'panel_end' => '10:00',
+            'interview_location' => 'Main Hall',
+        ])->assertRedirect(route('admin.panels.index'));
+
+        $changed = $this->mailsTo($this->approvedStudent->email, 'emails.interview-schedule-changed');
+        $this->assertCount(1, $changed);
+        $this->assertStringContainsString('Main Hall', $changed[0]->render());
+    }
+
     public function test_assigned_student_appears_in_teacher_dashboard(): void
     {
         $this->assignViaPage()->assertSessionHas('success');

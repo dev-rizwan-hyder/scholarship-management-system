@@ -104,6 +104,12 @@ class NotificationService
             'instructions' => 'Please check the Scholarship Portal for the venue and updated interview instructions.',
             'email_template' => 'emails.interview-schedule-changed',
         ];
+        if ($panel->interview_location) {
+            $metadata['venue'] = $panel->interview_location;
+        }
+        if ($panel->university) {
+            $metadata['university_name'] = $panel->university->name;
+        }
         if ($panel->panel_date) {
             $metadata['panel_date'] = \Carbon\Carbon::parse($panel->panel_date)->format('d M Y');
         }
@@ -145,7 +151,9 @@ class NotificationService
         $start = $panel->panel_start ? \Carbon\Carbon::parse($panel->panel_start)->format('h:i A') : '--:--';
         $end = $panel->panel_end ? \Carbon\Carbon::parse($panel->panel_end)->format('h:i A') : '--:--';
 
-        return "{$date}, {$start} - {$end}";
+        $location = trim((string) $panel->interview_location);
+
+        return "{$date}, {$start} - {$end}" . ($location !== '' ? " at {$location}" : '');
     }
 
     /**
@@ -190,7 +198,7 @@ class NotificationService
         $labels = [
             'scholarship_name' => 'Scholarship',
             'student_name' => 'Student',
-            'teacher_name' => 'Teacher / Panelist',
+            'teacher_name' => 'Panelist',
             'panel_name' => 'Interview Panel',
             'panel_date' => 'Interview Date',
             'interview_date' => 'Interview Date',

@@ -10,6 +10,8 @@
             <p class="text-muted small mb-4">
                 Panel: <strong>{{ ($panel ?? null)?->panel_name ?? '—' }}</strong>
                 · Interview: {{ $schedule['date'] ?? 'Date to be confirmed' }}{{ $schedule['time'] ? ', ' . $schedule['time'] : '' }}
+                @if(($panel ?? null)?->interview_location) · <i class="fa-solid fa-location-dot text-danger"></i> {{ $panel->interview_location }}@endif
+                @if(($panel ?? null)?->university) · <i class="fa-solid fa-building-columns"></i> {{ $panel->university->name }}@endif
                 · Each question is marked out of <strong>{{ $maxPerQuestion }}</strong> (total {{ 3 * $maxPerQuestion }}).
             </p>
 

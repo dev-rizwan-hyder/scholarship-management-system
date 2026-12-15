@@ -20,6 +20,7 @@
                         <div>
                             <h5 class="text-dark mb-1"><i class="fa-solid fa-users me-1 text-primary"></i> {{ $panel->panel_name }}</h5>
                             <p class="text-muted small mb-0"><i class="fa-regular fa-clock me-1"></i>{{ date("h:i A", strtotime($panel->panel_start)) }} – {{ date("h:i A", strtotime($panel->panel_end)) }}{{ $panel->panel_date ? ' · ' . $panel->panel_date->format('d M Y') : '' }}</p>
+                            @include('partials.panel-place', ['panel' => $panel])
                         </div>
                         <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-2"><i class="fa-solid fa-user-graduate me-1"></i>{{ $panel->students_count ?? 0 }} Students</span>
                     </div>

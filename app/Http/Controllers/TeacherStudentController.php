@@ -135,7 +135,8 @@ class TeacherStudentController extends Controller
             $start = \Carbon\Carbon::parse($panel->panel_start)->format('h:i A');
             $end = \Carbon\Carbon::parse($panel->panel_end)->format('h:i A');
             $datePart = $panel->panel_date ? ' on ' . \Carbon\Carbon::parse($panel->panel_date)->format('d M Y') : '';
-            $message = "Your interview is scheduled with {$teacher->name} in {$panel->panel_name}{$datePart} from {$start} to {$end}.";
+            $locationPart = $panel->interview_location ? " at {$panel->interview_location}" : '';
+            $message = "Your interview is scheduled with {$teacher->name} in {$panel->panel_name}{$datePart} from {$start} to {$end}{$locationPart}.";
         } else {
             $message = "You have been assigned interview panelist {$teacher->name}. Your interview panel and schedule will be confirmed shortly.";
         }
@@ -152,6 +153,12 @@ class TeacherStudentController extends Controller
             'panel_end' => \Carbon\Carbon::parse($panel->panel_end)->format('h:i A'),
             'instructions' => 'Please check the Scholarship Portal for the venue and interview instructions.',
         ] : [];
+        if ($hasSchedule && $panel->interview_location) {
+            $scheduleMetadata['venue'] = $panel->interview_location;
+        }
+        if ($hasSchedule && $panel->university) {
+            $scheduleMetadata['university_name'] = $panel->university->name;
+        }
 
         $service = app(NotificationService::class);
 
@@ -457,7 +464,7 @@ class TeacherStudentController extends Controller
             ->orderByDesc('id')
             ->get();
 
-        $panels = Panel::with(['teacherPanels.teacher'])->orderBy('panel_name')->get();
+        $panels = Panel::with(['teacherPanels.teacher', 'university'])->orderBy('panel_name')->get();
         $panelsData = $panels->mapWithKeys(fn ($panel) => [
             (string) $panel->id => [
                 'id' => $panel->id,

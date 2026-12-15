@@ -16,6 +16,8 @@ class Panel extends Model
 
     protected $fillable = [
         'panel_name',
+        'university_id',
+        'interview_location',
         'panel_date',
         'panel_start',
         'panel_end',
@@ -26,6 +28,11 @@ class Panel extends Model
         'panel_start' => 'string',
         'panel_end' => 'string',
     ];
+
+    public function university()
+    {
+        return $this->belongsTo(University::class, 'university_id');
+    }
 
     public function interviewMarks()
     {

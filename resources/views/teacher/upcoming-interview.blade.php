@@ -27,6 +27,7 @@
                 <div>
                     <div class="fw-semibold"><i class="fa-solid fa-users me-2 text-primary"></i>{{ $p->panel_name }}</div>
                     <div class="time mt-1"><i class="fa-regular fa-clock me-1"></i>{{ date("h:i A", strtotime($p->panel_start)) }} &ndash; {{ date("h:i A", strtotime($p->panel_end)) }}@if($p->panel_date) &middot; {{ $p->panel_date->format('d M Y') }}@endif</div>
+                    @include('partials.panel-place', ['panel' => $p])
                 </div>
                 <i class="fa-solid fa-chevron-right chev"></i>
             </div>

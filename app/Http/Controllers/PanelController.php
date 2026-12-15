@@ -15,7 +15,7 @@ class PanelController extends Controller
     public function index(Request $request)
     {
         $perPage = $this->validatedPerPage($request);
-        $query = Panel::with('teacherPanels.teacher')
+        $query = Panel::with(['teacherPanels.teacher', 'university'])
             ->when($request->filled('q'), fn ($q) => $q->where('panel_name', 'like', '%' . $request->input('q') . '%'))
             ->orderByDesc('id');
 
@@ -44,6 +44,8 @@ class PanelController extends Controller
 
         $validated = $request->validate([
             'panel_name' => 'required|string|max:50',
+            'university_id' => 'nullable|integer|exists:universities,id',
+            'interview_location' => 'nullable|string|max:255',
             'panel_date' => 'nullable|date',
             'panel_start' => 'required|date_format:H:i',
             'panel_end' => 'required|date_format:H:i',
@@ -87,6 +89,8 @@ class PanelController extends Controller
 
         $validated = $request->validate([
             'panel_name' => 'sometimes|string|max:50',
+            'university_id' => 'nullable|integer|exists:universities,id',
+            'interview_location' => 'nullable|string|max:255',
             'panel_date' => 'nullable|date',
             'panel_start' => 'sometimes|date_format:H:i',
             'panel_end' => 'sometimes|date_format:H:i',
@@ -121,6 +125,7 @@ class PanelController extends Controller
             'panel_date' => $panel->panel_date ? \Carbon\Carbon::parse($panel->panel_date)->format('Y-m-d') : null,
             'panel_start' => $panel->panel_start ? \Carbon\Carbon::parse($panel->panel_start)->format('H:i:s') : null,
             'panel_end' => $panel->panel_end ? \Carbon\Carbon::parse($panel->panel_end)->format('H:i:s') : null,
+            'interview_location' => $panel->interview_location,
         ];
 
         $panel->update($validated);
@@ -133,6 +138,7 @@ class PanelController extends Controller
             'panel_date' => $panel->panel_date ? \Carbon\Carbon::parse($panel->panel_date)->format('Y-m-d') : null,
             'panel_start' => $panel->panel_start ? \Carbon\Carbon::parse($panel->panel_start)->format('H:i:s') : null,
             'panel_end' => $panel->panel_end ? \Carbon\Carbon::parse($panel->panel_end)->format('H:i:s') : null,
+            'interview_location' => $panel->interview_location,
         ];
         if ($newValues !== $oldValues) {
             app(\App\Services\NotificationService::class)->notifyInterviewScheduleChanged($panel, $oldSchedule, Auth::user());
@@ -190,12 +196,16 @@ class PanelController extends Controller
     // Web view methods
     public function create()
     {
-        return view('admin.assign-panels');
+        $universities = \App\Models\University::orderBy('name')->get(['id', 'name', 'status']);
+
+        return view('admin.assign-panels', compact('universities'));
     }
 
     public function edit(Panel $panel)
     {
-        return view('admin.assign-panels', compact('panel'));
+        $universities = \App\Models\University::orderBy('name')->get(['id', 'name', 'status']);
+
+        return view('admin.assign-panels', compact('panel', 'universities'));
     }
 
     /**

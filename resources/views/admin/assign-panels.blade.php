@@ -31,12 +31,31 @@
                 </div>
 
                 <div class="form-group mb-4">
+                    <label class="form-label">University</label>
+                    <select name="university_id" class="form-select @error('university_id') is-invalid @enderror">
+                        <option value="">Not specified</option>
+                        @foreach($universities ?? [] as $u)
+                            <option value="{{ $u->id }}" @selected((string) old('university_id', $panel->university_id ?? '') === (string) $u->id)>{{ $u->name }}{{ $u->status !== 'active' ? ' (inactive)' : '' }}</option>
+                        @endforeach
+                    </select>
+                    @error('university_id')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
+                    <div class="form-text">The university hosting these interviews.</div>
+                </div>
+
+                <div class="form-group mb-4">
+                    <label class="form-label">Interview Location</label>
+                    <input type="text" name="interview_location" maxlength="255" class="form-control @error('interview_location') is-invalid @enderror" value="{{ old('interview_location', $panel->interview_location ?? '') }}" placeholder="e.g. Admin Block, Room 204 — or an online meeting link">
+                    @error('interview_location')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
+                    <div class="form-text">Shown to panelists and students with the interview schedule.</div>
+                </div>
+
+                <div class="form-group mb-4">
                     <label class="form-label">Interview Date</label>
                     <input type="date" name="panel_date" class="form-control @error('panel_date') is-invalid @enderror" value="{{ old('panel_date', isset($panel) && $panel->panel_date ? $panel->panel_date->format('Y-m-d') : '') }}">
                     @error('panel_date')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
                 </div>
 
-                <div class="row g-3 mb-6">
+                <div class="row g-3 mb-4">
                     <div class="col-sm-6">
                         <label class="form-label">Start Time <span class="text-danger">*</span></label>
                         <input type="time" name="panel_start" class="form-control @error('panel_start') is-invalid @enderror" required value="{{ old('panel_start', isset($panel) && $panel->panel_start ? substr($panel->panel_start, 0, 5) : '') }}">

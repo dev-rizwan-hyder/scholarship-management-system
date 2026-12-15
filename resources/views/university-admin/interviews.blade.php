@@ -48,7 +48,7 @@
                 <tr>
                     <td><div class="fw-semibold">{{ $app->student?->name }}</div><div class="small text-muted">{{ $app->student?->email }}</div></td>
                     <td>{{ $app->scholarship?->name }}</td>
-                    <td>{{ $first['panel_name'] ?? '—' }}</td>
+                    <td>{{ $first['panel_name'] ?? '—' }}@include('partials.panel-place', ['panel' => null, 'location' => $first['location'] ?? null, 'university' => $first['university'] ?? null])</td>
                     <td>{{ $iv['assignments']->pluck('teacher_name')->filter()->join(', ') ?: '—' }}</td>
                     <td>@if($first && $first['date']){{ $first['date'] }}<div class="small text-muted">{{ $first['time'] ?? '' }}</div>@else<span class="text-muted">Not scheduled</span>@endif</td>
                     <td><span class="badge bg-{{ $iv['badge'] }}">{{ $iv['label'] }}</span></td>

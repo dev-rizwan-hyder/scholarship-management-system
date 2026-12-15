@@ -76,6 +76,8 @@
             <thead>
                 <tr>
                     <th>Panel Name</th>
+                    <th>University</th>
+                    <th>Interview Location</th>
                     <th>Interview Date</th>
                     <th>Start Time</th>
                     <th>End Time</th>
@@ -91,6 +93,8 @@
                                 <i class="fa-solid fa-layer-group me-2" style="color: #60a5fa;"></i>{{ $row->panel_name }}
                             </div>
                         </td>
+                        <td>{!! $row->university ? e($row->university->name) : '<span class="text-muted">—</span>' !!}</td>
+                        <td>@if($row->interview_location)<i class="fa-solid fa-location-dot me-1 text-danger"></i>{{ $row->interview_location }}@else<span class="text-muted">—</span>@endif</td>
                         <td>
                             @if($row->panel_date)
                                 <span class="badge bg-info">{{ $row->panel_date->format('d M Y') }}</span>
@@ -119,7 +123,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="6">
+                        <td colspan="8">
                             <div class="empty-state">
                                 <i class="fa-solid fa-layer-group"></i>
                                 <h5>No panels created yet</h5>

@@ -457,7 +457,7 @@ Route::middleware(['auth', 'role:teacher'])->prefix('teacher')->name('teacher.')
             'assigned_students' => $assignedStudentIds->count(),
             'completed_assessments' => $assignedStudentIds->intersect($completeStudentIds)->count(),
             'incomplete_assessments' => $assignedStudentIds->diff($completeStudentIds)->count(),
-            'upcoming_panels' => \App\Models\Panel::whereHas('teacherPanels', fn($q) => $q->where('teacher_id', $teacherId))
+            'upcoming_panels' => \App\Models\Panel::with('university')->whereHas('teacherPanels', fn($q) => $q->where('teacher_id', $teacherId))
                 ->where(fn($q) => $q->whereNull('panel_date')->orWhereDate('panel_date', '>=', now()->toDateString()))
                 ->count(),
         ];
@@ -484,7 +484,7 @@ Route::middleware(['auth', 'role:teacher'])->prefix('teacher')->name('teacher.')
 
     // Upcoming Interviews
     Route::get('/upcoming-interviews', function () {
-        $panels = Panel::whereHas('teacherPanels', fn($q) => $q->where('teacher_id', auth()->id()))
+        $panels = Panel::with('university')->whereHas('teacherPanels', fn($q) => $q->where('teacher_id', auth()->id()))
             ->orderBy('panel_start')
             ->get();
         return view('teacher.upcoming-interview', compact('panels'));
