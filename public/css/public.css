@@ -220,6 +220,49 @@ body {
     .auth-form-pane { min-height: auto; }
     .hero-photo-card img { height: 280px; }
 }
+/* ---------- Home page: responsive layout ---------- */
+.hero-inner { padding-top: 3rem; padding-bottom: 5rem; }
+.hero-title { font-size: clamp(2rem, 1.3rem + 3vw, 3rem); }
+.hero-lead { color: #e0e7ff; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: .75rem; }
+.hero-actions .btn, .cta-actions .btn { white-space: nowrap; }
+.search-panel { padding: 1.5rem; margin-top: -44px; }
+.cta-title { font-size: clamp(1.6rem, 1.1rem + 2.2vw, 2.5rem); line-height: 1.2; }
+.cta-text { color: #e0e7ff; font-size: 1.1rem; }
+.cta-actions { display: flex; flex-wrap: wrap; gap: .75rem; justify-content: center; }
+.cta-band .btn-glass { border-width: 2px; }
+
+@media (max-width: 767.98px) {
+    .navbar-collapse { padding-bottom: .75rem; }
+    .public-nav .nav-link { margin: .1rem 0; }
+    .hero-inner { padding-top: 2rem; padding-bottom: 4rem; }
+    .hero-badge { font-size: .78rem; padding: .35rem .85rem; }
+    .hero-lead { font-size: 1rem; }
+    .hero-stat b { font-size: 1.3rem; }
+    .hero-stat span { font-size: .75rem; display: block; line-height: 1.25; }
+    .search-panel { padding: 1.1rem; border-radius: 18px; margin-top: -36px; }
+    .search-panel .form-control-lg, .search-panel .form-select-lg { font-size: .95rem; padding-top: .55rem; padding-bottom: .55rem; border-radius: 12px; }
+    .search-panel .form-label { font-size: .78rem; margin-bottom: .3rem; }
+    .cta-band { padding: 2.5rem 1.25rem; border-radius: 22px; }
+    .cta-text { font-size: 1rem; }
+    .step-card, .sch-card { border-radius: 16px; }
+    .step-card {
+        display: grid; grid-template-columns: 48px 1fr; column-gap: 1rem; align-items: start;
+        text-align: left !important; padding: 1.1rem !important;
+    }
+    .step-card .step-num { grid-row: span 2; width: 48px; height: 48px; font-size: 1.1rem; border-radius: 14px; margin-bottom: 0 !important; }
+    .step-card h5 { font-size: 1rem; margin-bottom: .25rem; }
+}
+@media (max-width: 575.98px) {
+    /* Full-width, stacked buttons are easier to tap on phones. */
+    .hero-actions .btn, .cta-actions .btn { flex: 1 1 100%; }
+    .view-all-btn { width: 100%; }
+}
+/* No hover lift on touch screens (it sticks after a tap). */
+@media (hover: none) {
+    .sch-card:hover, .step-card:hover { transform: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .floaty, .floaty-slow, .pulse-dot { animation: none !important; }
     .reveal { opacity: 1 !important; transform: none !important; transition: none; }

@@ -119,8 +119,7 @@ Route::post('/login', function (\Illuminate\Http\Request $request) {
 })->name('login.store')->middleware('throttle:10,1');
 
 Route::get('/signup', function () {
-    $universities = \App\Models\University::where('status', 'active')->orderBy('name')->get(['id', 'name']);
-    return view('auth.signup', compact('universities'));
+    return view('auth.signup');
 })->name('signup');
 
 Route::post('/signup', function (\Illuminate\Http\Request $request) {
@@ -128,34 +127,15 @@ Route::post('/signup', function (\Illuminate\Http\Request $request) {
         'name' => 'required|string|max:100',
         'email' => 'required|email|max:100|unique:users,email',
         'password' => 'required|string|min:8|confirmed',
-        // University onboarding: the student selects their university and
-        // gives the core academic profile used for eligibility; the profile
-        // then waits for that university's verification.
-        'university_id' => ['required', 'integer', \Illuminate\Validation\Rule::exists('universities', 'id')->where('status', 'active')],
-        'cgpa' => 'required|numeric|between:0,4.00',
-        'semester' => 'required|integer|min:1|max:20',
-        'age' => 'nullable|integer|min:1|max:120',
-        'father_income' => 'nullable|integer|min:0',
-        'academic_year' => 'nullable|string|max:50',
-    ], [
-        'university_id.required' => 'Please select your university.',
-        'university_id.exists' => 'Please select an active university from the list.',
     ]);
 
-    $user = \Illuminate\Support\Facades\DB::transaction(function () use ($validated) {
-        $user = User::create([
-            'name' => $validated['name'],
-            'email' => $validated['email'],
-            'password' => Hash::make($validated['password']),
-            'role' => 'student',
-        ]);
-        app(\App\Services\StudentVerificationService::class)->saveStudentChanges($user, array_intersect_key(
-            $validated,
-            array_flip(['university_id', 'cgpa', 'semester', 'age', 'father_income', 'academic_year'])
-        ));
-
-        return $user;
-    });
+    // The university & academic profile is completed after login.
+    $user = User::create([
+        'name' => $validated['name'],
+        'email' => $validated['email'],
+        'password' => Hash::make($validated['password']),
+        'role' => 'student',
+    ]);
 
     Auth::login($user);
     $request->session()->regenerate();
@@ -167,7 +147,7 @@ Route::post('/signup', function (\Illuminate\Http\Request $request) {
         $user,
         'registration:' . $user->id,
         'Welcome to the Scholarship Portal',
-        'Your student account has been registered successfully. Your university profile has been sent to your university for verification; scholarship browsing and applications open once it is approved.',
+        'Your student account has been registered successfully. Complete your university & academic profile so your university can verify it; scholarship browsing and applications open once it is approved.',
         'registration',
         route('student.dashboard'),
         ['email_template' => 'emails.registration-confirmation', 'student_name' => $user->name],

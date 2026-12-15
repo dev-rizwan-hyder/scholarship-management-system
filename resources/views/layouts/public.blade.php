@@ -63,7 +63,7 @@
                 </div>
                 <p class="small mb-0">Merit-based scholarships across universities — transparent eligibility, verified documents, panel interviews and published merit lists.</p>
             </div>
-            <div class="col-md-3">
+            <div class="col-6 col-md-3">
                 <h6 class="text-white fw-semibold">Explore</h6>
                 <ul class="list-unstyled small d-grid gap-1">
                     <li><a href="{{ url('/') }}">Home</a></li>
@@ -71,7 +71,7 @@
                     <li><a href="{{ route('signup') }}">Student Sign Up</a></li>
                 </ul>
             </div>
-            <div class="col-md-4">
+            <div class="col-6 col-md-4">
                 <h6 class="text-white fw-semibold">Account</h6>
                 <ul class="list-unstyled small d-grid gap-1">
                     <li><a href="{{ route('login') }}">Login</a></li>

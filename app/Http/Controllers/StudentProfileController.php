@@ -177,7 +177,11 @@ class StudentProfileController extends Controller
             'academic_percentage' => 'nullable|numeric|between:0,100',
             'semester' => 'nullable|integer|min:1',
             'age' => 'nullable|integer|min:1',
-            'university_id' => 'nullable|integer|exists:universities,id',
+            // Students may only pick an active university (this used to be
+            // enforced at signup, before the profile moved to after login).
+            'university_id' => ['nullable', 'integer', Auth::user()?->isStudent()
+                ? \Illuminate\Validation\Rule::exists('universities', 'id')->where('status', 'active')
+                : \Illuminate\Validation\Rule::exists('universities', 'id')],
             'academic_session_id' => 'nullable|integer|exists:academic_sessions,id',
             'academic_year' => 'nullable|string|max:50',
         ]);

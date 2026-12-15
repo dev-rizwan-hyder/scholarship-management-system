@@ -66,15 +66,20 @@ class StudentProfileVerificationTest extends TestCase
 
     private function signup(string $email = 'new@verify.test', ?int $universityId = null): User
     {
+        // Signup only creates the account; the university & academic
+        // profile is completed after login.
         $this->post('/signup', [
             'name' => 'New Student', 'email' => $email,
             'password' => 'password123', 'password_confirmation' => 'password123',
+        ])->assertRedirect(route('student.dashboard'));
+
+        $this->post(route('student.profile.upsert'), [
             'university_id' => $universityId ?? $this->uniA->id,
             'cgpa' => 3.4, 'semester' => 3,
-        ])->assertRedirect(route('student.dashboard'));
+        ])->assertSessionHasNoErrors();
         auth()->logout();
 
-        return User::where('email', $email)->firstOrFail();
+        return User::where('email', $email)->firstOrFail()->fresh();
     }
 
     private function studentWith(string $status, ?University $university = null, string $email = 'stu@verify.test'): User
@@ -114,13 +119,15 @@ class StudentProfileVerificationTest extends TestCase
     // Registration
     // ---------------------------------------------------------------
 
-    public function test_signup_requires_university_and_creates_pending_profile(): void
+    public function test_signup_does_not_require_profile_and_profile_after_login_is_pending(): void
     {
         $this->post('/signup', [
             'name' => 'No Uni', 'email' => 'nouni@verify.test',
             'password' => 'password123', 'password_confirmation' => 'password123',
-        ])->assertSessionHasErrors(['university_id', 'cgpa', 'semester']);
-        $this->assertDatabaseMissing('users', ['email' => 'nouni@verify.test']);
+        ])->assertSessionHasNoErrors()->assertRedirect(route('student.dashboard'));
+        auth()->logout();
+        $noUni = User::where('email', 'nouni@verify.test')->firstOrFail();
+        $this->assertNull($noUni->studentProfile);
 
         $student = $this->signup();
         $profile = $student->studentProfile;
@@ -142,11 +149,13 @@ class StudentProfileVerificationTest extends TestCase
         $this->assertSame(0, $this->mails('uab@verify.test'));
     }
 
-    public function test_signup_rejects_inactive_university(): void
+    public function test_profile_after_signup_rejects_inactive_university(): void
     {
         $this->uniB->update(['status' => 'inactive']);
         $this->post('/signup', [
             'name' => 'X', 'email' => 'x@verify.test', 'password' => 'password123', 'password_confirmation' => 'password123',
+        ])->assertRedirect(route('student.dashboard'));
+        $this->post(route('student.profile.upsert'), [
             'university_id' => $this->uniB->id, 'cgpa' => 3, 'semester' => 2,
         ])->assertSessionHasErrors('university_id');
     }
