@@ -9,14 +9,15 @@
     .dashboard-header p { color: #64748b; font-size: .95rem; }
     
     .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 32px; }
+    .stat-grid.stat-grid-3 { grid-template-columns: repeat(3, 1fr); }
     .stat-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 20px; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); display: flex; align-items: flex-start; gap: 16px; }
     .stat-card:hover { transform: translateY(-4px); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08); border-color: #cbd5e1; }
     
     @media (max-width: 1024px) {
-        .stat-grid { grid-template-columns: repeat(2, 1fr); }
+        .stat-grid, .stat-grid.stat-grid-3 { grid-template-columns: repeat(2, 1fr); }
     }
     @media (max-width: 640px) {
-        .stat-grid { grid-template-columns: 1fr; }
+        .stat-grid, .stat-grid.stat-grid-3 { grid-template-columns: 1fr; }
     }
     .stat-icon { width: 48px; height: 48px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; color: #fff; flex-shrink: 0; }
     .stat-content { flex: 1; }
@@ -122,7 +123,7 @@
 </div>
 
 @if($budgetSummary['has_budget'])
-<div class="stat-grid">
+<div class="stat-grid stat-grid-3">
     <div class="stat-card">
         <div class="stat-icon" style="background: linear-gradient(135deg, #0f766e 0%, #115e59 100%);"><i class="fa-solid fa-wallet"></i></div>
         <div class="stat-content">

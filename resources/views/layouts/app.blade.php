@@ -165,23 +165,22 @@
     <nav class="nav mt-2">
         @if(auth()->user()->isAdmin())
             <a class="nav-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}" href="{{ route('admin.dashboard') }}"><i class="fa-solid fa-gauge"></i> Dashboard</a>
-            <a class="nav-link {{ request()->routeIs('profile.*') ? 'active' : '' }}" href="{{ route('profile.index') }}"><i class="fa-solid fa-circle-user"></i> My Profile</a>
             <a class="nav-link {{ request()->routeIs('admin.scholarships.*') ? 'active' : '' }}" href="{{ route('admin.scholarships.index') }}"><i class="fa-solid fa-award"></i> Scholarships</a>
-            <a class="nav-link {{ request()->routeIs('admin.merit-lists.*') || request()->routeIs('admin.merit-entries.*') ? 'active' : '' }}" href="{{ route('admin.merit-lists.index') }}"><i class="fa-solid fa-ranking-star"></i> Merit Lists &amp; Selection</a>
             <a class="nav-link {{ request()->routeIs('admin.categories.*') ? 'active' : '' }}" href="{{ route('admin.categories.index') }}"><i class="fa-solid fa-tags"></i> Categories</a>
-            <a class="nav-link {{ request()->routeIs('admin.applications.*') ? 'active' : '' }}" href="{{ route('admin.applications.index') }}"><i class="fa-solid fa-file-lines"></i> Applications</a>
-            <a class="nav-link {{ request()->routeIs('admin.queries.*') ? 'active' : '' }}" href="{{ route('admin.queries.index') }}"><i class="fa-solid fa-circle-question"></i> Student Queries @if(($unreadQueryCount ?? 0) > 0)<span class="badge bg-danger rounded-pill">{{ $unreadQueryCount }}</span>@endif</a>
-            <a class="nav-link {{ request()->routeIs('admin.reports.*') ? 'active' : '' }}" href="{{ route('admin.reports.index') }}"><i class="fa-solid fa-file-csv"></i> Reports</a>
-            <a class="nav-link {{ request()->routeIs('admin.budgets.*') ? 'active' : '' }}" href="{{ route('admin.budgets.index') }}"><i class="fa-solid fa-wallet"></i> Budget Management</a>
-            <a class="nav-link {{ request()->routeIs('admin.teachers.*') ? 'active' : '' }}" href="{{ route('admin.teachers.index') }}"><i class="fa-solid fa-chalkboard-teacher"></i> Panelists</a>
-            <a class="nav-link {{ request()->routeIs('admin.panels.*') ? 'active' : '' }}" href="{{ route('admin.panels.index') }}"><i class="fa-solid fa-users-line"></i> Interview Panels</a>
-            <a class="nav-link {{ request()->routeIs('admin.teacher-panels.*') ? 'active' : '' }}" href="{{ route('admin.teacher-panels.create') }}"><i class="fa-solid fa-user-plus"></i> Interview Assignments</a>
-            <div class="text-uppercase small px-3 mt-3 mb-1" style="color:#818cf8; letter-spacing:.08em;">Universities</div>
+            <a class="nav-link {{ request()->routeIs('admin.unassigned-scholarships.*') ? 'active' : '' }}" href="{{ route('admin.unassigned-scholarships.index') }}"><i class="fa-solid fa-award"></i> Assigned Scholarships</a>
             <a class="nav-link {{ request()->routeIs('admin.universities.*') ? 'active' : '' }}" href="{{ route('admin.universities.index') }}"><i class="fa-solid fa-building-columns"></i> Universities</a>
             <a class="nav-link {{ request()->routeIs('admin.university-admins.*') ? 'active' : '' }}" href="{{ route('admin.university-admins.index') }}"><i class="fa-solid fa-user-shield"></i> University Admins</a>
             <a class="nav-link {{ request()->routeIs('admin.students.*') ? 'active' : '' }}" href="{{ route('admin.students.index') }}"><i class="fa-solid fa-user-graduate"></i> Student Affiliations</a>
             <a class="nav-link {{ request()->routeIs('admin.sessions.*') ? 'active' : '' }}" href="{{ route('admin.sessions.index') }}"><i class="fa-regular fa-calendar-days"></i> Academic Sessions</a>
-            <a class="nav-link {{ request()->routeIs('admin.unassigned-scholarships.*') ? 'active' : '' }}" href="{{ route('admin.unassigned-scholarships.index') }}"><i class="fa-solid fa-award"></i> Assigned Scholarships</a>
+            <a class="nav-link {{ request()->routeIs('admin.budgets.*') ? 'active' : '' }}" href="{{ route('admin.budgets.index') }}"><i class="fa-solid fa-wallet"></i> Budget Management</a>
+            <a class="nav-link {{ request()->routeIs('admin.applications.*') ? 'active' : '' }}" href="{{ route('admin.applications.index') }}"><i class="fa-solid fa-file-lines"></i> Applications</a>
+            <a class="nav-link {{ request()->routeIs('admin.queries.*') ? 'active' : '' }}" href="{{ route('admin.queries.index') }}"><i class="fa-solid fa-circle-question"></i> Student Queries @if(($unreadQueryCount ?? 0) > 0)<span class="badge bg-danger rounded-pill">{{ $unreadQueryCount }}</span>@endif</a>
+            <a class="nav-link {{ request()->routeIs('admin.teachers.*') ? 'active' : '' }}" href="{{ route('admin.teachers.index') }}"><i class="fa-solid fa-chalkboard-teacher"></i> Panelists</a>
+            <a class="nav-link {{ request()->routeIs('admin.panels.*') ? 'active' : '' }}" href="{{ route('admin.panels.index') }}"><i class="fa-solid fa-users-line"></i> Interview Panels</a>
+            <a class="nav-link {{ request()->routeIs('admin.teacher-panels.*') ? 'active' : '' }}" href="{{ route('admin.teacher-panels.create') }}"><i class="fa-solid fa-user-plus"></i> Interview Assignments</a>
+            <a class="nav-link {{ request()->routeIs('admin.merit-lists.*') || request()->routeIs('admin.merit-entries.*') ? 'active' : '' }}" href="{{ route('admin.merit-lists.index') }}"><i class="fa-solid fa-ranking-star"></i> Merit Lists &amp; Selection</a>
+            <a class="nav-link {{ request()->routeIs('admin.reports.*') ? 'active' : '' }}" href="{{ route('admin.reports.index') }}"><i class="fa-solid fa-file-csv"></i> Reports</a>
+            <a class="nav-link {{ request()->routeIs('profile.*') ? 'active' : '' }}" href="{{ route('profile.index') }}"><i class="fa-solid fa-circle-user"></i> My Profile</a>
         @elseif(auth()->user()->isUniversityAdmin())
             <a class="nav-link {{ request()->routeIs('university_admin.dashboard') ? 'active' : '' }}" href="{{ route('university_admin.dashboard') }}"><i class="fa-solid fa-gauge"></i> Dashboard</a>
             <a class="nav-link {{ request()->routeIs('profile.*') ? 'active' : '' }}" href="{{ route('profile.index') }}"><i class="fa-solid fa-circle-user"></i> My Profile</a>
